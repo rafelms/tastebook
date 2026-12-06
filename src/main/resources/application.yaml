@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: tastebook
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 50
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SUPABASE_URL:http://127.0.0.1:54321}/auth/v1
+          jwk-set-uri: ${SUPABASE_URL:http://127.0.0.1:54321}/auth/v1/.well-known/jwks.json
+          audiences: authenticated
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

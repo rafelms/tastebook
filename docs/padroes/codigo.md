@@ -1,0 +1,107 @@
+# Padrões de código
+
+## Princípios
+
+- **SOLID** em toda classe nova. Cada classe tem uma responsabilidade; dependências entram por abstração quando há mais de uma implementação real.
+- **Design patterns** quando resolvem um problema concreto (por exemplo Strategy para filtros do feed, Builder para objetos com muitos campos opcionais). Não criar padrão "para o futuro".
+- **Padrão criacional adequado:** construtor para objetos simples, factory method estático quando há regras de criação, Builder (Lombok `@Builder`) para DTOs e objetos com muitos campos.
+- **Sem overengineering.** A solução mais simples que atende o requisito documentado.
+- **Legível para revisão humana.** Métodos curtos, nomes que dizem o que fazem, sem "god methods". Se um método faz duas coisas, vira dois.
+
+## Estrutura de pastas
+
+Um pacote por módulo de negócio dentro de `br.com.tastebook` (contas, social, restaurantes, visitas, feed, ranking, moderacao). Dentro de cada módulo:
+
+```text
+<modulo>/
+  <Modulo>Controller.java
+  <Modulo>Service.java
+  <Modulo>Repository.java
+  domain/        entidades JPA e enums do módulo
+  dto/           requests e responses (records)
+  internal/      classes que outros módulos não podem usar
+```
+
+Pacotes transversais: `exception/` (tratamento de erros) e a configuração de segurança na raiz. Um módulo só usa de outro o que está no pacote raiz desse módulo; o `ModularityTest` garante isso.
+
+## Camadas
+
+| Camada | Faz | Não faz |
+|---|---|---|
+| Controller | Recebe a requisição, valida o DTO (`@Valid`), chama o service, devolve o response com o status HTTP certo | Regra de negócio, acesso a repository |
+| Service | Regra de negócio, transação (`@Transactional`), orquestra repositories, lança `ApiException` | Montar SQL, persistir ou buscar fora do repository, conhecer HTTP |
+| Repository | Fala com o banco por métodos com `@Query` (JPQL ou SQL nativo) | Regra de negócio |
+
+- O service nunca monta consultas nem filtra coleções grandes em memória: a busca e a persistência vão para um método do repository, preferindo `@Query` explícita, para o banco fazer o trabalho e o plano ser previsível.
+- Entidades JPA nunca saem do service para o controller. O controller recebe e devolve DTOs.
+
+## DTOs e responses
+
+- DTOs como `record` em `dto/`, com nomes `<Acao><Recurso>Request` e `<Recurso>Response`.
+- Validação com Bean Validation nos requests (`@NotBlank`, `@Size`, `@Min`, `@Max`).
+- Conversão entidade para DTO num mapper do próprio módulo (método estático `from` no record ou classe `<Modulo>Mapper`).
+
+## Paginação (obrigatória)
+
+Todo endpoint que devolve lista é paginado. O tipo depende da finalidade do endpoint (decidido em 06/12/2026, ADR 0004):
+
+| Tipo | Quando usar | Resposta | Exemplos |
+|---|---|---|---|
+| Cursor (`created_at`, `id`) | Rolagem infinita e listas que crescem sem limite, onde chega item novo enquanto a pessoa rola | `{ items, nextCursor }` | Feed, visitas de um restaurante, comentários, avaliações de um prato |
+| Páginas numeradas (`Pageable`) | Listas menores em que total e número da página ajudam | `{ items, page, size, totalItems, totalPages }` | Ranking, restaurantes por filtro, busca, lista "Quero ir" |
+
+- Páginas numeradas usam tamanho padrão 20 e máximo 50 (configurado em `application.yaml`).
+- Na dúvida sobre qual tipo um endpoint novo deve usar, pergunte ao humano.
+
+## Tratamento de erros
+
+Toda falha esperada é uma `ApiException` com um `ErrorType`. O `exception/GlobalExceptionHandler` converte em `ProblemDetail` (RFC 9457) com o status do tipo.
+
+```java
+throw new ApiException(ErrorType.RESOURCE_NOT_FOUND, "Restaurante não encontrado");
+```
+
+| ErrorType | Status |
+|---|---|
+| `BAD_REQUEST` | 400 |
+| `FORBIDDEN` | 403 |
+| `RESOURCE_NOT_FOUND` | 404 |
+| `CONFLICT` | 409 |
+| `BUSINESS_RULE` | 422 |
+| `TOO_MANY_REQUESTS` | 429 |
+
+- Não criar uma classe de exceção por caso. A mensagem específica vem do service.
+- Um novo `ErrorType` só entra quando nenhum existente descreve o erro, com aprovação do humano.
+- Erros inesperados viram 500 sem detalhes internos na resposta.
+
+## HTTP
+
+| Ação | Método | Sucesso |
+|---|---|---|
+| Ler | GET | 200 |
+| Criar | POST | 201 com `Location` |
+| Atualizar por completo | PUT | 200 |
+| Atualizar parte | PATCH | 200 |
+| Remover | DELETE | 204 |
+| Ação sem recurso novo (curtir, seguir) | PUT ou DELETE idempotentes | 204 |
+
+## Logs
+
+| Nível | Quando |
+|---|---|
+| `info` | Algo importante aconteceu como esperado (visita publicada, conta excluída) |
+| `warn` | Algo não ocorreu como esperado mas foi tratado (validação recusada, regra violada, acesso negado) |
+| `error` | Falha do sistema ou de dependência (banco fora, erro inesperado) |
+| `debug` | Detalhe útil só em desenvolvimento |
+
+- Use `@Slf4j` e mensagens com parâmetros (`log.info("Visita publicada: visitId={}", id)`), nunca concatenação.
+- Nunca logar token, senha, e-mail ou outro dado pessoal. Use ids.
+- O formato é definido em `src/main/resources/logback-spring.xml`: texto legível no perfil `dev`, JSON (ECS) no perfil `prod`.
+
+## Comentários
+
+O código não tem comentários: eles desatualizam fácil. Se um trecho parecer precisar de comentário, primeiro tente um nome melhor ou um método extraído. Se ainda assim for necessário, sugira ao humano e peça antes.
+
+## Concorrência
+
+Threads, `@Async`, filas, agendamentos e qualquer execução concorrente precisam ser avisados ao humano antes de implementar.

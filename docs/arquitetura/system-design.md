@@ -1,0 +1,57 @@
+# System design
+
+Versão completa e diagrama: [Tastebook: system design inicial](https://claude.ai/artifact/QBJsDKREM9mZBxE5U4jSjG) (06/12/2026). Este arquivo resume o que vale para o código.
+
+## Decisão central
+
+Um único backend: API Spring Boot em **monolito modular** (Spring Modulith). O Supabase entra só como infraestrutura: Postgres gerenciado, Auth (login com e-mail e Google) e Storage (fotos). O web (React, PWA) fala só com o Spring para dados; o app Kotlin Multiplatform vai consumir a mesma API depois.
+
+## Camadas e responsabilidades
+
+| Responsabilidade | Onde fica | Como |
+|---|---|---|
+| Login com e-mail e Google | Supabase Auth | O cliente usa o SDK do Supabase só para login e envia o access token ao Spring |
+| Validar quem chama | Spring | OAuth2 Resource Server valida o JWT pelas chaves públicas (JWKS) do Supabase |
+| Regras de negócio (notas, ranking, feed, moderação, limites) | Spring | Services de cada módulo |
+| Acesso a dados | Spring | Repositories com `@Query`; feed com paginação por cursor |
+| Busca por nome | Postgres | `pg_trgm` e `unaccent` |
+| Fotos | Supabase Storage | O Spring emite URL assinada, o cliente envia direto, o Spring registra a foto |
+| Limite de envios (RF-39) | Spring | Limite por usuário |
+| Excluir conta (LGPD) | Spring | Apaga dados e fotos e remove o usuário pela API admin do Auth |
+| Esquema do banco | Spring | Migrações Flyway no repositório |
+| RLS | Postgres | Ligado sem políticas, só para fechar o acesso direto pelo Supabase |
+
+## Módulos do Spring
+
+Um pacote por módulo dentro de `br.com.tastebook`: contas, social, restaurantes, visitas, feed, ranking, moderação. Cada módulo tem controller, service, DTOs, domínio e repository. O teste `ModularityTest` verifica que um módulo não acessa o interior de outro.
+
+Pacotes transversais já existentes:
+
+| Pacote | Conteúdo |
+|---|---|
+| `exception` | `GlobalExceptionHandler`, `ApiException`, `ErrorType` |
+| raiz | `SecurityConfig` e a classe da aplicação |
+
+## Contrato
+
+O OpenAPI gerado pelo Spring é a fonte da verdade da API. O web gera tipos TypeScript a partir dele e o app KMP vai gerar um cliente do mesmo arquivo.
+
+## Repositórios
+
+Decidido em 06/12/2026 (ADR 0004), substituindo a proposta de monorepo do system design completo:
+
+| Repositório | Conteúdo | Deploy |
+|---|---|---|
+| `tastebook` (este) | API Spring Boot na raiz, Maven, pacote `br.com.tastebook`, migrações Flyway | A definir |
+| Repositório do front (a criar) | Web React (PWA) | Vercel |
+
+Cada stack tem seu repositório, sua CI e seu ritmo de versão. O front consome o OpenAPI publicado por esta API.
+
+## O que fica para depois
+
+Realtime, cache (Redis), microsserviços, feed com fan-out, busca dedicada e Edge Functions só entram quando o gatilho descrito no system design completo aparecer.
+
+## Pontos em aberto
+
+- Hospedagem da API (Cloud Run ou alternativa) ainda não foi contratada.
+- Como o OpenAPI chega ao repositório do front (artefato publicado na CI ou arquivo baixado da API em execução).

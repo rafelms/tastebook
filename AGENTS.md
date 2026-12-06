@@ -1,0 +1,74 @@
+# AGENTS.md
+
+Guia para qualquer agente de IA que trabalhe neste repositório. Leia este arquivo inteiro antes de qualquer tarefa e siga as referências antes de escrever código.
+
+## 1. Como trabalhar
+
+- **A documentação manda.** Antes de implementar, leia os documentos listados na seção 2 que tocam a tarefa. O agente trabalha a partir do que está documentado, não de suposições.
+- **Nunca decidir sozinho.** Se o que você pretende fazer não está previsto na documentação ou vai contra ela, pare e pergunte ao humano responsável pela sessão. Só siga com orientação.
+- **Inconsistência encontrada = pergunta.** Se dois documentos se contradizem, ou se o código diverge da documentação, descreva a inconsistência ao humano. Não corrija documentação nem código por conta própria.
+- **Fora deste projeto, nada sem autorização.** Não altere arquivos, repositórios, contas ou configurações fora desta pasta sem pedir. Ao pedir, explique claramente o motivo.
+- **Registrar a sessão.** Ao fim de cada sessão, crie ou atualize o relatório em `desenvolvimento/sessoes/AAAA-MM-DD.md` (ver `desenvolvimento/README.md`).
+
+## 2. Mapa da documentação
+
+| Assunto | Documento |
+|---|---|
+| Produto, requisitos e regras de negócio | [docs/produto/prd.md](docs/produto/prd.md) |
+| Arquitetura e system design | [docs/arquitetura/system-design.md](docs/arquitetura/system-design.md) |
+| Modelo de dados e migrações | [docs/arquitetura/modelo-de-dados.md](docs/arquitetura/modelo-de-dados.md) |
+| Padrões de código e camadas | [docs/padroes/codigo.md](docs/padroes/codigo.md) |
+| Testes | [docs/padroes/testes.md](docs/padroes/testes.md) |
+| Segurança, segredos e DevSecOps | [docs/padroes/seguranca.md](docs/padroes/seguranca.md) |
+| Ambientes (dev e prod), logs e observabilidade | [docs/infra/ambientes.md](docs/infra/ambientes.md) |
+| LGPD e legislação | [docs/legal/lgpd.md](docs/legal/lgpd.md) |
+| Decisões de arquitetura (ADRs) | [docs/decisoes/](docs/decisoes/) |
+| Fases de desenvolvimento e relatórios de sessão | [desenvolvimento/README.md](desenvolvimento/README.md) |
+
+Índice geral: [docs/README.md](docs/README.md).
+
+## 3. Git e GitHub
+
+- **Commit, push, PR e merge só com autorização explícita do humano**, a cada vez.
+- **Sem co-autoria de IA.** Não adicionar `Co-Authored-By` de agente nem rodapés do tipo "Generated with" em commits ou PRs.
+- Não pedir review de PR a ninguém por enquanto.
+- Nada de `push --force` ou merge direto na `main`; tudo entra por PR com a CI verde.
+- Nunca commitar chaves, tokens, senhas ou arquivos `.env`.
+
+## 4. Regras de código (resumo)
+
+O detalhe está em [docs/padroes/codigo.md](docs/padroes/codigo.md). Em resumo:
+
+- SOLID, design patterns quando resolvem um problema real, e padrão criacional adequado à implementação. Nada de overengineering.
+- Camadas: controller recebe e responde, service tem a regra de negócio, repository fala com o banco. Service não monta consultas nem persiste "na mão": acesso a dados sempre por métodos do repository, preferindo `@Query`.
+- Endpoints de lista sempre paginados. Entrada e saída sempre por DTOs (requests e responses), nunca entidades expostas.
+- Métodos pequenos e legíveis, uma responsabilidade cada. Sem "god methods".
+- Injeção de dependência por construtor.
+- **Sem comentários no código.** Se um comentário parecer necessário, sugira ao humano e peça antes.
+- Erros tratados pelo `exception/GlobalExceptionHandler`, com `ApiException` + `ErrorType`, sem criar uma exceção por caso.
+- Logs com semântica correta: `info` para o que deu certo, `warn` para o que não ocorreu como esperado, `error` para falhas do sistema.
+- Métodos HTTP e status corretos; rotas protegidas com o princípio do menor privilégio.
+- Se a implementação envolver threads, concorrência ou execução assíncrona, avise o humano antes.
+
+## 5. Testes
+
+Todo código novo ou alterado vem com testes criados ou atualizados. Unitários para funções simples; integração (ponta a ponta, com Testcontainers) para fluxos e endpoints sensíveis.
+
+Os testes são organizados em pastas por tipo e, dentro delas, por módulo: `unit/<modulo>/`, `integration/<modulo>/`, `architecture/` e `support/` (apoio compartilhado). Detalhe em [docs/padroes/testes.md](docs/padroes/testes.md).
+
+## 6. Segurança e dados
+
+- Segredos só em variáveis de ambiente, sem valores no código, também no frontend. Modelo em `.env.example`.
+- Questões de LGPD, proteção e armazenamento de dados: consultar o fork [rafelms/leis](https://github.com/rafelms/leis), sempre atualizando o fork a partir do repositório de origem antes de usar a informação. Procedimento em [docs/legal/lgpd.md](docs/legal/lgpd.md).
+
+## 7. Comandos
+
+O build exige JDK 21 e o Docker em execução (Testcontainers e Docker Compose).
+
+```powershell
+$env:JAVA_HOME = "C:\Users\Rafael\.jdks\ms-21.0.10"; .\mvnw.cmd verify
+```
+
+- `test` roda só os testes unitários e de arquitetura, sem Docker.
+- `verify` compila e roda testes unitários e de integração.
+- A aplicação roda com o perfil `dev` por padrão, subindo o Postgres do `compose.yaml`.

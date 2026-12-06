@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=tastebook'
+      - 'POSTGRES_USER=tastebook'
+      - 'POSTGRES_PASSWORD=tastebook'
+    ports:
+      - '5432'
