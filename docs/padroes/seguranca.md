@@ -27,7 +27,7 @@ O repositório é público, então segurança é prioridade desde o primeiro com
 
 - Regras de "dono do recurso" (só o autor edita a própria visita) ficam no service, comparando o `sub` do JWT com o autor, e retornam 403 quando não batem.
 - **Origem do papel (decidido em 06/12/2026, ADR 0004):** o papel `ADMIN` fica numa tabela do nosso banco, não no token do Supabase. Qualquer JWT válido é `USER`. Nas rotas de equipe, a API consulta a tabela a cada requisição, então conceder ou retirar o papel vale na hora, sem esperar novo login.
-- Modelo proposto, a confirmar quando as migrações entrarem no repositório: tabela `user_roles` (`profile_id` FK de `profiles` com cascade, `role` com check `ADMIN`, `granted_at`), separada de `profiles` para que o perfil continue só com dados públicos.
+- Modelo: tabela `user_roles` (`profile_id` FK de `profiles` com cascade, `role` com check `ADMIN`, `granted_at`), criada na migração V2, separada de `profiles` para que o perfil continue só com dados públicos.
 - Conceder o papel `ADMIN` é feito só por SQL ou migração de dados, nunca por endpoint, no início.
 
 ### Rotas públicas hoje
@@ -36,6 +36,54 @@ O repositório é público, então segurança é prioridade desde o primeiro com
 |---|---|
 | `/actuator/health/**` | Checagem de saúde da hospedagem |
 | `/actuator/info` | Versão da aplicação |
+
+## Implementação segura (obrigatória em todo código novo)
+
+Toda classe nova que recebe dados de fora (controller, DTO, entidade, upload) é construída já protegendo os caminhos abaixo. Esta lista é o mínimo: qualquer outro vetor percebido durante a implementação também deve ser tratado, e o humano avisado.
+
+### Validação de entrada (Bean Validation)
+
+- Todo DTO de entrada tem restrições do Spring Validation em cada campo: `@NotNull`/`@NotBlank`, `@Size` com máximo explícito em todo texto e lista, `@Min`/`@Max` ou `@DecimalMin`/`@DecimalMax` em números, `@Pattern` em formatos (ex.: `username`), `@Email` quando couber.
+- Controllers usam `@Valid` no corpo e `@Validated` na classe para validar parâmetros de rota e de consulta (incluindo `page` e `size`).
+- Entidades JPA repetem as restrições principais (`@Column(length = ...)`, `@NotNull`, `@Size`) e o banco tem `check` e `not null` equivalentes. A validação existe em três camadas: DTO, entidade e banco.
+- Nenhum texto sem limite de tamanho; nenhuma lista sem limite de itens.
+- Campos que o cliente não pode definir (autor, papel, contadores, datas) nunca vêm do DTO: o service preenche a partir do JWT e do servidor.
+
+### SQL injection
+
+- Consultas só com parâmetros (`:nome` em `@Query`, `?` no `JdbcTemplate`). Nunca concatenar entrada do usuário em SQL, JPQL ou `order by`.
+- Ordenação e filtros dinâmicos aceitam apenas valores de uma lista fechada (enum), nunca o nome de coluna vindo do cliente.
+
+### Abuso, DoS e DDoS
+
+- **Rate limiting** por usuário (id do JWT) e por IP nas rotas de escrita e nas rotas caras (publicar visita, comentar, curtir, denunciar, upload, busca), respondendo 429 com `ErrorType.TOO_MANY_REQUESTS`. O limite de envios do RF-39 é uma dessas regras.
+- Tamanho máximo do corpo da requisição e do upload configurado no servidor; requisições acima são recusadas antes de chegar ao controller.
+- Paginação com tamanho máximo (50) em toda lista; nenhuma consulta sem limite.
+- Timeouts em chamadas externas (Supabase Auth, Storage) e no pool de conexões do banco.
+- Proteção contra DDoS volumétrico fica na borda (CDN ou proxy da hospedagem); a API cuida do abuso por usuário.
+
+### Upload de fotos
+
+As fotos vão do cliente direto para o Supabase Storage por URL assinada (ver system design). As proteções ficam em três pontos:
+
+| Ponto | Proteção |
+|---|---|
+| Bucket no Storage | Bucket privado, tipos permitidos só `image/jpeg`, `image/png` e `image/webp`, e tamanho máximo por arquivo (proposta: 5 MB, a confirmar) |
+| API ao emitir a URL assinada | Só para usuário autenticado, com limite de quantidade por visita e por hora, caminho do objeto gerado pela API (o cliente não escolhe nome nem pasta) e validade curta |
+| API ao registrar a foto na visita | Confere tamanho, confere o tipo real pelos primeiros bytes do arquivo (assinatura JPEG, PNG ou WebP), não pela extensão nem pelo `Content-Type` informado, e confere largura e altura máximas lendo só o cabeçalho, antes de decodificar a imagem. Arquivo que não passa é apagado do Storage e a requisição recebe 422 |
+
+- Nunca aceitar arquivos compactados (zip, gz, rar e similares), PDFs, SVG ou qualquer formato que não seja imagem raster.
+- Nunca descompactar ou decodificar arquivo enviado pelo usuário sem antes checar tamanho e dimensões, para evitar "bombas" de descompressão que esgotam a memória do servidor.
+- Remover metadados (EXIF, incluindo localização GPS) das fotos, por privacidade (LGPD). Hoje o cliente comprime a imagem antes do envio; a forma de garantir isso no servidor será decidida com o humano na fase de fotos.
+- Varredura de conteúdo malicioso (antivírus) e moderação automática de imagens imprópria ficam como decisão a tomar com o humano antes da fase de fotos.
+
+### Outros cuidados
+
+- Respostas de erro sem stack trace, SQL ou detalhes internos (já garantido pelo `GlobalExceptionHandler` e pelo perfil `prod`).
+- Checar dono do recurso no service em toda edição e exclusão (IDOR).
+- Não expor ids sequenciais nem dados de conta (e-mail) em responses.
+- Cabeçalhos de segurança e CORS restritos ao domínio do front quando ele existir.
+- Logs nunca registram token, senha, e-mail ou conteúdo de arquivo.
 
 ## Pipeline de segurança (CI)
 

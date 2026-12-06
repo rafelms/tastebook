@@ -6,11 +6,13 @@
 |---|---|---|---|
 | `dev` (padrão) | Máquina do desenvolvedor | Postgres do `compose.yaml`, iniciado pelo Spring Boot Docker Compose Support | Texto legível; pacote `br.com.tastebook` em `DEBUG` |
 | `prod` | Staging e produção | Supabase, por `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | JSON no formato ECS; `INFO` |
-| testes | `mvnw verify` e CI | Postgres 17 em Testcontainers | Igual ao `dev` |
+| `test` | `mvnw verify` e CI, ativado por `@IntegrationTest` | Postgres 17 em Testcontainers | Igual ao `dev` |
 
 Staging e produção usam o mesmo perfil `prod` com variáveis diferentes, para que o que foi testado no staging seja exatamente o que vai para produção.
 
-Arquivos: `application.yaml` (comum), `application-dev.yaml`, `application-prod.yaml`, `logback-spring.xml`.
+Arquivos: `application.yaml` (comum), `application-dev.yaml`, `application-prod.yaml`, `logback-spring.xml` e, nos testes, `src/test/resources/application-test.yaml`.
+
+No `dev` e no `test` o Flyway também roda `db/local/V0__stub_auth.sql`, que cria um `auth.users` mínimo no Postgres puro. Em `prod` ele não roda, porque o Supabase já tem o schema `auth`.
 
 ## Variáveis de ambiente
 

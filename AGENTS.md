@@ -58,6 +58,12 @@ Os testes são organizados em pastas por tipo e, dentro delas, por módulo: `uni
 
 ## 6. Segurança e dados
 
+- **Segurança é parte de construir a classe, não um passo depois.** Ao criar controller, DTO, entidade ou upload, o agente aplica a seção "Implementação segura" de [docs/padroes/seguranca.md](docs/padroes/seguranca.md):
+  - Spring Validation em todos os campos de DTOs e entidades, com limites de tamanho e faixa, mais `check` no banco.
+  - Consultas sempre parametrizadas, contra SQL injection.
+  - Rate limiting nas rotas de escrita e nas rotas caras, limite de corpo e paginação com máximo, contra abuso, DoS e DDoS.
+  - Upload de foto só de imagem real (tipo conferido pelos bytes, não pela extensão), com tamanho e dimensões máximos, sem arquivos compactados, PDF ou SVG, e sem decodificar nada antes de checar tamanho, para não esgotar a memória do servidor.
+  - Qualquer outro vetor de ataque percebido durante a implementação também é tratado, e o humano é avisado.
 - Segredos só em variáveis de ambiente, sem valores no código, também no frontend. Modelo em `.env.example`.
 - Questões de LGPD, proteção e armazenamento de dados: consultar o fork [rafelms/leis](https://github.com/rafelms/leis), sempre atualizando o fork a partir do repositório de origem antes de usar a informação. Procedimento em [docs/legal/lgpd.md](docs/legal/lgpd.md).
 

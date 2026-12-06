@@ -2,6 +2,8 @@ spring:
   docker:
     compose:
       lifecycle-management: start-only
+  flyway:
+    locations: classpath:db/migration,classpath:db/local
 
 management:
   endpoints:
