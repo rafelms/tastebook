@@ -4,11 +4,12 @@ Versão completa, diagrama ER e medições: [Tastebook: modelagem inicial do ban
 
 ## Resumo
 
-12 tabelas de domínio e 1 de apoio. Médias, contadores e ranking são calculados na leitura, com índices, sem colunas de contador nem cache.
+13 tabelas de domínio e 1 de apoio. Médias, contadores e ranking são calculados na leitura, com índices, sem colunas de contador nem cache.
 
 | Tabela | Entidade do PRD | Pontos principais |
 |---|---|---|
 | `profiles` | Pessoa | `id` = `auth.users.id` (cascade); `username` único `^[a-z0-9_.]{3,30}$`; e-mail fica só no Auth |
+| `user_roles` | (papel da equipe) | `role` só `ADMIN`; separada de `profiles` para o perfil ter só dados públicos (ADR 0004) |
 | `follows` | Seguir | PK composta; não seguir a si mesmo |
 | `blocks` | Bloqueio | PK composta; não bloquear a si mesmo |
 | `cuisines` | Tipo de comida | 8 tipos do passaporte já inseridos |
@@ -34,6 +35,24 @@ Views de leitura: `dish_stats` e `restaurant_stats`.
 
 ## Migrações
 
-As migrações propostas (V1 a V7, mais `V0__stub_auth.sql` só para testes) estão nos arquivos do projeto no Claude, na pasta `banco/`, junto com `consultas-mvp.sql`. **Ainda não foram aplicadas a este repositório.** Copiar para `src/main/resources/db/migration` depende de autorização do humano.
+As migrações ficam em `src/main/resources/db/migration` e rodam pelo Flyway quando a aplicação sobe.
 
-Versão do banco: o projeto Supabase roda PostgreSQL 17.12 (conferido em 06/12/2026). Testes e `compose.yaml` usam `postgres:17-alpine`, a mesma versão principal. As migrações foram escritas e testadas em Postgres 16; ao trazê-las para o repositório, a suíte de testes as valida no 17.
+| Arquivo | O que cria |
+|---|---|
+| `V1__extensoes_e_funcoes.sql` | `pg_trgm`, `unaccent` no schema `extensions`, função `normaliza()` e gatilho de `updated_at` |
+| `V2__perfis_e_social.sql` | `profiles`, `follows`, `blocks`, `user_roles` |
+| `V3__restaurantes_e_pratos.sql` | `cuisines` com os 8 tipos, `restaurants`, `dishes`, `want_to_go` |
+| `V4__visitas.sql` | `visits`, `dish_ratings`, `photos`, `likes`, `comments` |
+| `V5__moderacao.sql` | `reports` |
+| `V6__views_de_leitura.sql` | views `dish_stats` e `restaurant_stats` |
+| `V7__acesso_supabase.sql` | RLS ligado sem políticas em todas as tabelas e permissões retiradas de `anon` e `authenticated` |
+| `db/local/V0__stub_auth.sql` | Só nos perfis `dev` e `test`: cria um `auth.users` mínimo, porque o Postgres puro não tem o schema `auth` do Supabase |
+
+- O perfil `prod` usa só `db/migration`; `dev` e `test` usam também `db/local`.
+- Migração aplicada não se edita: qualquer mudança é uma migração nova (`V8__...`).
+- As migrações sempre aceitam a versão anterior da API (primeiro adiciona, depois remove).
+- O teste `integration/database/MigrationsIntegrationTest` aplica tudo num Postgres 17 e confere as regras principais: prato com nome repetido, seguir a si mesmo, formato do `username`, papéis válidos, faixa da nota, médias das views, RLS ligado e exclusão em cascata a partir de `auth.users`.
+
+Versão do banco: o projeto Supabase roda PostgreSQL 17.12 (conferido em 06/12/2026). Testes e `compose.yaml` usam `postgres:17-alpine`.
+
+Diferenças em relação à proposta original da modelagem: entrou a tabela `user_roles` (ADR 0004) e os comentários dos arquivos SQL foram retirados, seguindo a regra de código sem comentários; as explicações estão neste documento e no documento completo da modelagem.

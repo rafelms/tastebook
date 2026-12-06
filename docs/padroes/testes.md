@@ -13,11 +13,12 @@ src/test/java/br/com/tastebook/
     <modulo>/           ex.: visitas/, ranking/
   integration/          testes de integração com Spring e Testcontainers
     security/           SecurityIntegrationTest
+    database/           MigrationsIntegrationTest
     <modulo>/           ex.: visitas/, contas/
     ApplicationContextIntegrationTest
   architecture/         regras de arquitetura (ModularityTest)
   support/              apoio compartilhado, sem testes:
-                        TestcontainersConfiguration, TestTastebookApplication,
+                        IntegrationTest, TestcontainersConfiguration, TestTastebookApplication,
                         builders e fixtures de dados
 ```
 
@@ -50,7 +51,8 @@ A separação é feita no `pom.xml`: o Surefire ignora `**/integration/**` e o F
 - Nome da classe: `<Classe>Test` para unitário e `<Assunto>IntegrationTest` para integração. Classes de teste de integração precisam terminar em `Test` para o Failsafe encontrá-las.
 - Nome do método descreve o comportamento: `protectedRouteWithoutTokenReturns401`.
 - Um comportamento por teste; padrão arrange, act, assert.
-- Testes de integração importam `TestcontainersConfiguration`. O Docker precisa estar rodando.
+- Testes de integração usam a anotação `@IntegrationTest` (em `support/`), que junta `@SpringBootTest`, o perfil `test` e o Postgres do Testcontainers. O Docker precisa estar rodando.
+- Testes de integração que gravam no banco usam `@Transactional` para desfazer as mudanças ao final de cada teste.
 - Autenticação nos testes com `jwt()` do Spring Security Test, nunca com token real.
 - Testes de rota protegida cobrem os três casos: sem token (401), com papel errado (403) e com papel certo.
 
@@ -59,6 +61,7 @@ A separação é feita no `pom.xml`: o Surefire ignora `**/integration/**` e o F
 | Teste | Pasta | Cobre |
 |---|---|---|
 | `ApplicationContextIntegrationTest` | `integration/` | Contexto sobe com Postgres |
+| `MigrationsIntegrationTest` | `integration/database/` | Migrações aplicadas no Postgres 17 e regras do esquema |
 | `SecurityIntegrationTest` | `integration/security/` | Health público, rota sem token 401, erro em `ProblemDetail` |
 | `GlobalExceptionHandlerTest` | `unit/exception/` | Status e mensagens do tratamento de erros |
 | `ModularityTest` | `architecture/` | Fronteiras dos módulos |

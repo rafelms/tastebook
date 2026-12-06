@@ -16,7 +16,8 @@ Deixar o repositório pronto para o desenvolvimento das funcionalidades: build e
 | Workflows de CI e segurança e Dependabot (arquivos) | Feito, aguardando revisão |
 | Primeiro commit e push | Feito em 06/12/2026 |
 | Proteções no GitHub (ruleset, limite de interação, secret scanning) | Feito em 06/12/2026 |
-| Migrações Flyway V1 a V7 no repositório | Aguardando autorização |
+| Migrações Flyway V1 a V7 no repositório, com `user_roles` | Feito no branch `feat/migracoes-iniciais`, aguardando PR |
+| Migrações aplicadas no Supabase | Aguardando autorização |
 
 ## Critério de pronto
 
