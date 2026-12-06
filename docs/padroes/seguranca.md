@@ -45,18 +45,18 @@ O repositório é público, então segurança é prioridade desde o primeiro com
 | Semgrep | `.github/workflows/security.yml` | Análise estática (SAST): regras Java, OWASP Top 10 e segredos |
 | Trivy | `.github/workflows/security.yml` | Vulnerabilidades em dependências, segredos e configuração; falha em HIGH e CRITICAL com correção disponível |
 | Gitleaks | `.github/workflows/security.yml` | Segredos em todo o histórico do Git |
-| Dependabot | `.github/dependabot.yml` | PRs semanais de atualização de Maven e GitHub Actions; mensal do Docker Compose |
+| Dependabot | `.github/dependabot.yml` | PRs semanais de atualização de Maven e GitHub Actions; mensal do Docker Compose. Espera 7 dias após cada versão nova ser publicada (cooldown) e não propõe versão principal nova do Postgres, que segue a do Supabase (hoje 17) |
 
 - As actions são fixadas por SHA de commit (com a versão no comentário) para evitar troca maliciosa de tag.
 - Os workflows rodam com `permissions: contents: read` e só ganham `security-events: write` onde enviam resultados para a aba Security.
 - A varredura de segurança também roda toda segunda-feira, para pegar vulnerabilidades novas em dependências paradas.
 
-## Proteções no GitHub (aguardando autorização para aplicar)
+## Proteções no GitHub (aplicadas em 06/12/2026)
 
 | Proteção | Configuração proposta |
 |---|---|
 | Ruleset da `main` | Exigir PR; exigir os checks `Build e testes`, `Semgrep`, `Trivy` e `Gitleaks` verdes; bloquear force push e exclusão da branch; 0 aprovações obrigatórias enquanto só há um dev |
-| PRs de fora | Limite de interação "somente colaboradores" (o GitHub permite até 6 meses, renovável) e aprovação obrigatória para workflows de qualquer contribuidor externo |
+| PRs de fora | Limite de interação "somente colaboradores" até 06/06/2027 (o GitHub permite no máximo 6 meses; renovar antes de vencer) e aprovação obrigatória para workflows de qualquer contribuidor externo |
 | Segredos | Secret scanning e push protection ligados |
 | Dependências | Dependabot alerts e security updates ligados |
 | Vulnerabilidades | Relato privado de vulnerabilidades ligado, com `SECURITY.md` |
