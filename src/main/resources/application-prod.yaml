@@ -8,6 +8,8 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     clean-disabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
 
 server:
   error:

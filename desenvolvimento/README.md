@@ -13,8 +13,8 @@ Esta pasta acompanha a construção do Tastebook: o que cada fase deve entregar,
 
 | Fase | Arquivo | Situação |
 |---|---|---|
-| 0. Fundação do repositório | [fase-00-fundacao.md](fases/fase-00-fundacao.md) | Em andamento |
-| 1. Cadastro, login e perfil | a criar | Não iniciada |
+| 0. Fundação do repositório | [fase-00-fundacao.md](fases/fase-00-fundacao.md) | Concluída |
+| 1. Cadastro, login e perfil | [fase-01-login-e-perfil.md](fases/fase-01-login-e-perfil.md) | Em andamento |
 | 2. Restaurantes e mapa | a criar | Não iniciada |
 | 3. Nova visita com fotos e notas | a criar | Não iniciada |
 | 4. Feed, seguir, curtir e comentar | a criar | Não iniciada |

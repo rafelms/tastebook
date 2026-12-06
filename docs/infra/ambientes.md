@@ -14,6 +14,8 @@ Arquivos: `application.yaml` (comum), `application-dev.yaml`, `application-prod.
 
 No `dev` e no `test` o Flyway também roda `db/local/V0__stub_auth.sql`, que cria um `auth.users` mínimo no Postgres puro. Em `prod` ele não roda, porque o Supabase já tem o schema `auth`.
 
+Em `prod` o Flyway usa `baseline-on-migrate` com `baseline-version: 0`, porque o schema `public` do Supabase já vem com objetos da própria plataforma. Na primeira subida ele cria o histórico na versão 0 e aplica da V1 em diante, sem tocar no que já existia. `clean-disabled` fica ligado para que nada apague o banco.
+
 ## Variáveis de ambiente
 
 | Variável | Perfil | Uso |
