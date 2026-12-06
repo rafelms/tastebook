@@ -15,7 +15,7 @@ Deixar o repositório pronto para o desenvolvimento das funcionalidades: build e
 | `AGENTS.md`, `CLAUDE.md`, `docs/` e `desenvolvimento/` | Feito, aguardando revisão |
 | Workflows de CI e segurança e Dependabot (arquivos) | Feito, aguardando revisão |
 | Primeiro commit e push | Feito em 06/12/2026 |
-| Proteções no GitHub (ruleset, limite de interação, secret scanning) | Aguardando autorização |
+| Proteções no GitHub (ruleset, limite de interação, secret scanning) | Feito em 06/12/2026 |
 | Migrações Flyway V1 a V7 no repositório | Aguardando autorização |
 
 ## Critério de pronto
