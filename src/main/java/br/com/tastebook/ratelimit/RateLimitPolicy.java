@@ -1,0 +1,16 @@
+package br.com.tastebook.ratelimit;
+
+import java.time.Duration;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+public enum RateLimitPolicy {
+
+    PROFILE_WRITE(10, Duration.ofMinutes(1));
+
+    private final long capacity;
+    private final Duration period;
+
+}
