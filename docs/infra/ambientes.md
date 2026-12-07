@@ -25,6 +25,23 @@ Em `prod` o Flyway usa `baseline-on-migrate` com `baseline-version: 0`, porque o
 | `DB_URL` | `prod` | JDBC do Postgres do Supabase |
 | `DB_USERNAME` | `prod` | Papel próprio da API no banco |
 | `DB_PASSWORD` | `prod` | Senha desse papel |
+| `CORS_ALLOWED_ORIGINS` | todos | Origens do front que podem chamar a API, separadas por vírgula. Obrigatória no `prod`; no `dev` o padrão é `http://localhost:5173` |
+| `PORT` | `prod` | Porta HTTP; o Render define sozinho. Sem ela, `8080` |
+
+## Deploy da API (Render)
+
+Decidido na ADR 0005. A API roda no plano gratuito do Render, a partir do `Dockerfile` da raiz; o `render.yaml` descreve o serviço (Blueprint).
+
+- **Imagem:** build com Maven no JDK 21 e execução só com o JRE 21 (Alpine), com usuário sem privilégios e perfil `prod`. A JVM usa no máximo 70% da memória do contêiner, coletor serial e compilação só no primeiro nível, para subir rápido e caber nos 512 MB. Medido localmente com 512 MB: sobe em cerca de 7 segundos e usa cerca de 300 MB.
+- **Deploy:** a cada merge na `main` o Render gera a imagem e publica. A checagem de saúde é `/actuator/health`. As migrações do Flyway rodam na subida.
+- **Variáveis:** cadastradas no painel do Render (`sync: false` no `render.yaml`), nunca no repositório.
+- **Inatividade:** depois de 15 minutos sem acesso o serviço desliga; a primeira requisição seguinte espera a API subir.
+
+Para testar a imagem localmente:
+
+```powershell
+docker build -t tastebook-api:local .
+```
 
 ## Rodar localmente
 

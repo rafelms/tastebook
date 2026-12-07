@@ -11,7 +11,12 @@ spring:
     baseline-on-migrate: true
     baseline-version: 0
 
+tastebook:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+
 server:
+  port: ${PORT:8080}
   error:
     include-stacktrace: never
     include-message: never
