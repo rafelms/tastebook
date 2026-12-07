@@ -6,4 +6,4 @@ services:
       - 'POSTGRES_USER=tastebook'
       - 'POSTGRES_PASSWORD=tastebook'
     ports:
-      - '5432'
+      - '55432:5432'
