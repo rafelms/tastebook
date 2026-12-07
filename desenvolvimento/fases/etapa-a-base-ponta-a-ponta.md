@@ -10,7 +10,7 @@ Uma pessoa abre o site publicado, cria a conta com e-mail, completa o perfil esc
 
 ## Fora desta etapa
 
-Login com Google, foto de avatar, seguir, editar o e-mail ou a senha pelo app, excluir conta.
+Foto de avatar, seguir, editar o e-mail ou a senha pelo app, excluir conta.
 
 ## Entregas na API
 
@@ -25,7 +25,7 @@ Login com Google, foto de avatar, seguir, editar o e-mail ou a senha pelo app, e
 
 | Rota | Tela | Comportamento |
 |---|---|---|
-| `/entrar` | Entrar e criar conta | E-mail e senha pelo Supabase. Criar conta envia o e-mail de confirmação; a tela avisa para conferir a caixa de entrada |
+| `/entrar` | Entrar e criar conta | Google (OAuth) ou e-mail e senha pelo Supabase. Criar conta envia o e-mail de confirmação; a tela avisa para conferir a caixa de entrada |
 | `/cadastro` | Completar perfil | Aparece quando `GET /api/me` devolve 404. Campos: @usuário (checa disponibilidade enquanto digita), nome, cidade (busca em `/api/cities` a partir de 2 letras) e cor do avatar. Envia `POST /api/me` |
 | `/perfil` | Meu perfil | Avatar com iniciais na cor escolhida, nome, @usuário, cidade, seguidores e seguindo. Botão editar (nome, cidade, cor) com `PATCH /api/me`. Botão sair |
 | `/u/:username` | Perfil de outra pessoa | `GET /api/profiles/{username}`; 404 mostra "Perfil não encontrado" |
@@ -41,7 +41,8 @@ Login com Google, foto de avatar, seguir, editar o e-mail ou a senha pelo app, e
 |---|---|---|
 | Vercel | Projeto ligado ao `tastebook-web`, variáveis `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Humano, com o passo a passo do agente |
 | Render | Serviço web ligado ao `tastebook`, variáveis do banco e do Supabase | Humano, com o passo a passo do agente |
-| Supabase Auth | URL do site e URLs de redirecionamento com o domínio da Vercel; confirmação de e-mail ligada | Humano |
+| Supabase Auth | URL do site e URLs de redirecionamento com o domínio da Vercel; confirmação de e-mail ligada; provedor Google ligado | Humano |
+| Google Cloud | Cliente OAuth (aplicativo da Web) com a URL de retorno do Supabase e a tela de consentimento | Humano, com o passo a passo do agente |
 
 ## Testes
 
@@ -62,6 +63,7 @@ Decididas em 07/12/2026:
 
 1. Login por e-mail e senha.
 2. Endereço inicial do front: o domínio gratuito da Vercel até o domínio próprio ser registrado.
+3. Login com o Google também entra nesta etapa (RF-01), decidido depois da primeira versão publicada.
 
 ## Já feito
 
