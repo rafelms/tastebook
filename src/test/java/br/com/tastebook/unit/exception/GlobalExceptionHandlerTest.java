@@ -8,7 +8,12 @@ import br.com.tastebook.exception.GlobalExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.mock.http.MockHttpInputMessage;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.context.request.ServletWebRequest;
 
 class GlobalExceptionHandlerTest {
 
@@ -55,6 +60,27 @@ class GlobalExceptionHandlerTest {
 
         assertThat(problem.getStatus()).isEqualTo(500);
         assertThat(problem.getDetail()).doesNotContain("NullPointer");
+    }
+
+    @Test
+    void bodyTooLargeWhileReadingJsonReturns413() throws Exception {
+        HttpMessageNotReadableException ex = new HttpMessageNotReadableException("JSON parse error",
+                new ApiException(ErrorType.CONTENT_TOO_LARGE, "Corpo grande demais"), new MockHttpInputMessage(new byte[0]));
+
+        ResponseEntity<Object> response = handler.handleException(ex, new ServletWebRequest(new MockHttpServletRequest()));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(413);
+        assertThat(((ProblemDetail) response.getBody()).getDetail()).isEqualTo("Corpo grande demais");
+    }
+
+    @Test
+    void malformedJsonStillReturns400() throws Exception {
+        HttpMessageNotReadableException ex = new HttpMessageNotReadableException("JSON parse error",
+                new MockHttpInputMessage(new byte[0]));
+
+        ResponseEntity<Object> response = handler.handleException(ex, new ServletWebRequest(new MockHttpServletRequest()));
+
+        assertThat(response.getStatusCode().value()).isEqualTo(400);
     }
 
 }

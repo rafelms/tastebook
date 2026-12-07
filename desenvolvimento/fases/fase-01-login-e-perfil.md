@@ -1,6 +1,6 @@
 # Fase 1. Cadastro, login e perfil
 
-- **Situação:** em andamento; falta a cidade pela lista do IBGE e o limite de tamanho do corpo
+- **Situação:** em andamento; falta a cidade pela lista do IBGE
 - **Base no PRD:** semana 1 da etapa 4; RF-01, RF-02, RF-03, RF-80 e RF-85
 
 ## Objetivo
