@@ -2,7 +2,10 @@ package br.com.tastebook.contas.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -22,7 +25,6 @@ import lombok.NoArgsConstructor;
 public class Profile {
 
     public static final int DISPLAY_NAME_MAX = 60;
-    public static final int CITY_MAX = 80;
     public static final int AVATAR_COLOR_MAX = 7;
 
     @Id
@@ -38,16 +40,16 @@ public class Profile {
     @Column(name = "display_name", nullable = false, length = DISPLAY_NAME_MAX)
     private String displayName;
 
-    @Size(max = CITY_MAX)
-    @Column(length = CITY_MAX)
-    private String city;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "city_id")
+    private City city;
 
     @Min(0)
     @Max(AVATAR_COLOR_MAX)
     @Column(name = "avatar_color", nullable = false)
     private short avatarColor;
 
-    public static Profile create(UUID id, String username, String displayName, String city, int avatarColor) {
+    public static Profile create(UUID id, String username, String displayName, City city, int avatarColor) {
         Profile profile = new Profile();
         profile.id = id;
         profile.username = username;
@@ -61,7 +63,7 @@ public class Profile {
         this.displayName = displayName;
     }
 
-    public void changeCity(String city) {
+    public void changeCity(City city) {
         this.city = city;
     }
 

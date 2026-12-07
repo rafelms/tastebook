@@ -86,27 +86,57 @@ class ContasIntegrationTest {
         mockMvc.perform(post("/api/me").with(user(newAuthUser()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"username": "ana silva", "displayName": "   ", "city": "%s", "avatarColor": 8}
-                                """.formatted("x".repeat(81))))
+                                {"username": "ana silva", "displayName": "   ", "cityId": 123, "avatarColor": 8}
+                                """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.username").exists())
                 .andExpect(jsonPath("$.errors.displayName").exists())
-                .andExpect(jsonPath("$.errors.city").exists())
+                .andExpect(jsonPath("$.errors.cityId").exists())
                 .andExpect(jsonPath("$.errors.avatarColor").exists());
     }
 
     @Test
-    void patchChangesOnlySentFieldsAndEmptyCityClearsIt() throws Exception {
+    void createProfileWithCityReturnsTheIbgeCity() throws Exception {
+        mockMvc.perform(post("/api/me").with(user(newAuthUser()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username": "palmense", "displayName": "Palmense", "cityId": 1721000}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.city.id").value(1721000))
+                .andExpect(jsonPath("$.city.name").value("Palmas"))
+                .andExpect(jsonPath("$.city.state").value("TO"));
+    }
+
+    @Test
+    void unknownCityReturns422() throws Exception {
+        mockMvc.perform(post("/api/me").with(user(newAuthUser()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username": "semcidade", "displayName": "Sem Cidade", "cityId": 9999999}
+                                """))
+                .andExpect(status().is(422))
+                .andExpect(jsonPath("$.detail").value("Cidade não encontrada"));
+    }
+
+    @Test
+    void patchChangesOnlySentFieldsAndCityZeroClearsIt() throws Exception {
         UUID userId = newAuthUser();
         mockMvc.perform(post("/api/me").with(user(userId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"username": "duda", "displayName": "Duda", "city": "Palmas", "avatarColor": 2}
+                                {"username": "duda", "displayName": "Duda", "cityId": 1721000, "avatarColor": 2}
                                 """))
                 .andExpect(status().isCreated());
 
         patchProfile(userId, """
-                {"displayName": "Duda Lima", "city": ""}
+                {"cityId": 3550308}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.city.name").value("São Paulo"));
+
+        patchProfile(userId, """
+                {"displayName": "Duda Lima", "cityId": 0}
                 """)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.displayName").value("Duda Lima"))

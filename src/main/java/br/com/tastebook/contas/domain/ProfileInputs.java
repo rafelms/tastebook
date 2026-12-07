@@ -21,9 +21,4 @@ public final class ProfileInputs {
         return raw == null ? null : raw.strip();
     }
 
-    public static String stripToNull(String raw) {
-        String stripped = strip(raw);
-        return stripped == null || stripped.isEmpty() ? null : stripped;
-    }
-
 }

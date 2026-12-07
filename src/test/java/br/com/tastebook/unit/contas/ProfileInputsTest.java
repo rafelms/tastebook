@@ -27,26 +27,18 @@ class ProfileInputsTest {
     }
 
     @Test
-    void blankOptionalTextBecomesNull() {
-        assertThat(ProfileInputs.stripToNull("   ")).isNull();
-        assertThat(ProfileInputs.stripToNull(" Palmas ")).isEqualTo("Palmas");
-    }
-
-    @Test
     void createRequestNormalizesItsFields() {
-        CreateProfileRequest request = new CreateProfileRequest(" Ana ", "  Ana Maria ", "  ", 3);
+        CreateProfileRequest request = new CreateProfileRequest(" Ana ", "  Ana Maria ", 1721000, 3);
 
         assertThat(request.username()).isEqualTo("ana");
         assertThat(request.displayName()).isEqualTo("Ana Maria");
-        assertThat(request.city()).isNull();
     }
 
     @Test
-    void updateRequestKeepsEmptyCitySoItCanBeCleared() {
-        UpdateProfileRequest request = new UpdateProfileRequest(" Ana ", "  ", null);
-
-        assertThat(request.displayName()).isEqualTo("Ana");
-        assertThat(request.city()).isEmpty();
+    void updateRequestWithCityZeroRemovesTheCity() {
+        assertThat(new UpdateProfileRequest(null, 0, null).removesCity()).isTrue();
+        assertThat(new UpdateProfileRequest(null, 1721000, null).removesCity()).isFalse();
+        assertThat(new UpdateProfileRequest(" Ana ", null, null).displayName()).isEqualTo("Ana");
     }
 
 }

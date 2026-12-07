@@ -8,7 +8,8 @@ Versão completa, diagrama ER e medições: [Tastebook: modelagem inicial do ban
 
 | Tabela | Entidade do PRD | Pontos principais |
 |---|---|---|
-| `profiles` | Pessoa | `id` = `auth.users.id` (cascade); `username` único `^[a-z0-9_.]{3,30}$`; e-mail fica só no Auth |
+| `profiles` | Pessoa | `id` = `auth.users.id` (cascade); `username` único `^[a-z0-9_.]{3,30}$`; `city_id` opcional aponta para `cities`; e-mail fica só no Auth |
+| `cities` | Cidade | Os 5.571 municípios do IBGE: `id` é o código IBGE, `name`, `state` (UF). Só leitura, carregada pela V8 |
 | `user_roles` | (papel da equipe) | `role` só `ADMIN`; separada de `profiles` para o perfil ter só dados públicos (ADR 0004) |
 | `follows` | Seguir | PK composta; não seguir a si mesmo |
 | `blocks` | Bloqueio | PK composta; não bloquear a si mesmo |
@@ -46,6 +47,7 @@ As migrações ficam em `src/main/resources/db/migration` e rodam pelo Flyway qu
 | `V5__moderacao.sql` | `reports` |
 | `V6__views_de_leitura.sql` | views `dish_stats` e `restaurant_stats` |
 | `V7__acesso_supabase.sql` | RLS ligado sem políticas em todas as tabelas e permissões retiradas de `anon` e `authenticated` |
+| `V8__cidades_ibge.sql` | `cities` com os municípios do IBGE (gerada a partir de um CSV do IBGE), troca `profiles.city` (texto) por `profiles.city_id`, RLS e permissões como na V7 |
 | `db/local/V0__stub_auth.sql` | Só nos perfis `dev` e `test`: cria um `auth.users` mínimo, porque o Postgres puro não tem o schema `auth` do Supabase |
 
 - O perfil `prod` usa só `db/migration`; `dev` e `test` usam também `db/local`.

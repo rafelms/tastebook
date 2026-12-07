@@ -48,6 +48,8 @@ public interface ContasApi {
     @ApiResponse(responseCode = "401", description = "Sem token ou token inválido", content = @Content)
     @ApiResponse(responseCode = "409", description = "Perfil já cadastrado ou @usuário em uso",
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "422", description = "Cidade não encontrada na tabela do IBGE",
+            content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "429", description = "Limite de escritas atingido",
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
     ResponseEntity<ProfileResponse> create(@Parameter(hidden = true) Jwt jwt, @Valid CreateProfileRequest request);
@@ -55,12 +57,14 @@ public interface ContasApi {
     @Operation(
             summary = "Editar meu perfil",
             description = "Altera só os campos enviados. Campo ausente ou null fica como está; "
-                    + "city vazia remove a cidade. Limite: 10 escritas de perfil por minuto por usuário.")
+                    + "cityId 0 remove a cidade. Limite: 10 escritas de perfil por minuto por usuário.")
     @ApiResponse(responseCode = "200", description = "Perfil atualizado")
     @ApiResponse(responseCode = "400", description = "Campos inválidos, com o motivo em errors",
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "401", description = "Sem token ou token inválido", content = @Content)
     @ApiResponse(responseCode = "404", description = "Perfil ainda não cadastrado",
+            content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "422", description = "Cidade não encontrada na tabela do IBGE",
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "429", description = "Limite de escritas atingido",
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))

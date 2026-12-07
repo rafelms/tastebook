@@ -1,5 +1,6 @@
 package br.com.tastebook.contas.dto;
 
+import br.com.tastebook.contas.domain.City;
 import br.com.tastebook.contas.domain.Profile;
 import br.com.tastebook.contas.domain.ProfileInputs;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,9 +25,10 @@ public record CreateProfileRequest(
         @Size(max = Profile.DISPLAY_NAME_MAX)
         String displayName,
 
-        @Schema(description = "Cidade (opcional)", example = "Palmas", maxLength = Profile.CITY_MAX)
-        @Size(max = Profile.CITY_MAX)
-        String city,
+        @Schema(description = "Código IBGE da cidade (opcional), vindo de GET /api/cities", example = "1721000")
+        @Min(City.IBGE_CODE_MIN)
+        @Max(City.IBGE_CODE_MAX)
+        Integer cityId,
 
         @Schema(description = "Cor do avatar, de 0 a 7; padrão 0", example = "3", minimum = "0", maximum = "7")
         @Min(0)
@@ -36,7 +38,6 @@ public record CreateProfileRequest(
     public CreateProfileRequest {
         username = ProfileInputs.normalizeUsername(username);
         displayName = ProfileInputs.strip(displayName);
-        city = ProfileInputs.stripToNull(city);
     }
 
 }

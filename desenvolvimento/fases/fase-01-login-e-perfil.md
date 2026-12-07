@@ -1,6 +1,6 @@
 # Fase 1. Cadastro, login e perfil
 
-- **Situação:** em andamento; falta a cidade pela lista do IBGE e o limite de tamanho do corpo
+- **Situação:** implementada; falta mesclar os PRs do limite do corpo e da cidade e aplicar a V8 no Supabase
 - **Base no PRD:** semana 1 da etapa 4; RF-01, RF-02, RF-03, RF-80 e RF-85
 
 ## Objetivo
@@ -41,7 +41,7 @@ O id do perfil sempre vem do `sub` do JWT, nunca do corpo.
 |---|---|
 | `username` | Obrigatório, 3 a 30 caracteres, `^[a-z0-9_.]{3,30}$`, único |
 | `displayName` | Obrigatório, 1 a 60 caracteres sem contar espaços nas pontas |
-| `city` | Opcional, até 80 caracteres |
+| `cityId` | Opcional, código IBGE de 7 dígitos que existe em `cities` (senão 422); no PATCH, `0` remove a cidade |
 | `avatarColor` | Opcional, inteiro de 0 a 7 (padrão 0) |
 
 ## Testes previstos
@@ -65,6 +65,6 @@ O id do perfil sempre vem do `sub` do JWT, nunca do corpo.
 | Data | Pergunta | Decisão |
 |---|---|---|
 | 06/12/2026 | 1. Troca de @usuário | Não nesta fase |
-| 06/12/2026 | 2. Cidade | Lista fechada a partir da API de localidades do IBGE, se viável; senão, texto livre. Forma de implementar em discussão |
+| 06/12/2026 | 2. Cidade | Lista fechada do IBGE numa tabela própria (`cities`, migração V8), carregada do CSV de municípios enviado pelo humano; busca em `GET /api/cities` |
 | 06/12/2026 | 3. Rate limiting | Bucket4j em memória, 10 escritas de perfil por minuto por usuário |
 | 06/12/2026 | 4. Perfil público | Exige login |
