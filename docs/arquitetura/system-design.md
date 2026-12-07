@@ -19,7 +19,7 @@ flowchart LR
         storage["Storage<br/>fotos"]
     end
 
-    subgraph api["API Spring Boot (monolito modular)"]
+    subgraph api["API Spring Boot (monolito modular), Render"]
         filters["Filtros<br/>limite do corpo, JWT"]
         modules["Módulos de negócio"]
     end
@@ -132,7 +132,7 @@ Decidido em 06/12/2026 (ADR 0004), substituindo a proposta de monorepo do system
 
 | Repositório | Conteúdo | Deploy |
 |---|---|---|
-| `tastebook` (este) | API Spring Boot na raiz, Maven, pacote `br.com.tastebook`, migrações Flyway | A definir |
+| `tastebook` (este) | API Spring Boot na raiz, Maven, pacote `br.com.tastebook`, migrações Flyway | Render, imagem Docker (ADR 0005) |
 | Repositório do front (a criar) | Web React (PWA) | Vercel |
 
 Cada stack tem seu repositório, sua CI e seu ritmo de versão. O front consome o OpenAPI publicado por esta API.
@@ -143,5 +143,4 @@ Realtime, cache (Redis), microsserviços, feed com fan-out, busca dedicada e Edg
 
 ## Pontos em aberto
 
-- Hospedagem da API (Cloud Run ou alternativa) ainda não foi contratada.
 - Como o OpenAPI chega ao repositório do front (artefato publicado na CI ou arquivo baixado da API em execução).
