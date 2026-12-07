@@ -31,6 +31,14 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void apiDocsAreNotPublicWhenDisabled() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/swagger-ui/index.html"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void unknownRouteWithValidTokenReturnsProblemDetail404() throws Exception {
         mockMvc.perform(get("/api/qualquer-rota").with(jwt()))
                 .andExpect(status().isNotFound())

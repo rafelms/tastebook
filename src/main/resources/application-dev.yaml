@@ -10,3 +10,12 @@ management:
     web:
       exposure:
         include: health,info,modulith
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    doc-expansion: none
+    tags-sorter: alpha
+    operations-sorter: method

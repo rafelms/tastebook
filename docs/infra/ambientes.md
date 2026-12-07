@@ -34,6 +34,8 @@ Requisitos: JDK 21 e Docker Desktop em execução.
 $env:JAVA_HOME = "C:\Users\Rafael\.jdks\ms-21.0.10"; .\mvnw.cmd spring-boot:run
 ```
 
+Com a aplicação no perfil `dev`, a documentação da API fica em http://localhost:8080/swagger-ui.html.
+
 ## Observabilidade
 
 - Hoje: Actuator com `health` e `info` públicos; `modulith` exposto só no perfil `dev`.

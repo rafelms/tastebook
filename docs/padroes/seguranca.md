@@ -38,6 +38,7 @@ O repositório é público, então segurança é prioridade desde o primeiro com
 |---|---|
 | `/actuator/health/**` | Checagem de saúde da hospedagem |
 | `/actuator/info` | Versão da aplicação |
+| `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs/**` | Documentação da API (Swagger). Só no perfil `dev`; em `prod` e `test` fica desligada e as rotas exigem token |
 
 ## Implementação segura (obrigatória em todo código novo)
 
