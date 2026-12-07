@@ -26,6 +26,160 @@ Versão completa, diagrama ER e medições: [Tastebook: modelagem inicial do ban
 
 Views de leitura: `dish_stats` e `restaurant_stats`.
 
+## Diagrama ER
+
+Estado depois da V8. `auth.users` pertence ao Supabase Auth; as outras tabelas estão no schema `public`. `reports.target_id` aponta para uma visita, um comentário ou um perfil conforme `target_type`, sem chave estrangeira.
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--|| PROFILES : "id"
+    CITIES |o--o{ PROFILES : "city_id"
+    PROFILES ||--o{ USER_ROLES : "profile_id"
+    PROFILES ||--o{ FOLLOWS : "follower_id / followee_id"
+    PROFILES ||--o{ BLOCKS : "blocker_id / blocked_id"
+    CUISINES ||--o{ RESTAURANTS : "cuisine_id"
+    RESTAURANTS ||--o{ DISHES : "restaurant_id"
+    PROFILES |o--o{ DISHES : "added_by"
+    PROFILES ||--o{ WANT_TO_GO : "profile_id"
+    RESTAURANTS ||--o{ WANT_TO_GO : "restaurant_id"
+    PROFILES ||--o{ VISITS : "author_id"
+    RESTAURANTS ||--o{ VISITS : "restaurant_id"
+    VISITS ||--o{ DISH_RATINGS : "visit_id"
+    DISHES ||--o{ DISH_RATINGS : "dish_id"
+    VISITS ||--o{ PHOTOS : "visit_id"
+    RESTAURANTS ||--o{ PHOTOS : "restaurant_id"
+    DISHES |o--o{ PHOTOS : "dish_id"
+    PHOTOS |o--o| DISHES : "cover_photo_id"
+    VISITS ||--o{ LIKES : "visit_id"
+    PROFILES ||--o{ LIKES : "profile_id"
+    VISITS ||--o{ COMMENTS : "visit_id"
+    PROFILES ||--o{ COMMENTS : "author_id"
+    PROFILES |o--o{ REPORTS : "reporter_id"
+
+    AUTH_USERS {
+        uuid id PK
+    }
+    PROFILES {
+        uuid id PK, FK
+        text username UK
+        text display_name
+        text avatar_path
+        smallint avatar_color
+        integer city_id FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    CITIES {
+        integer id PK "código IBGE"
+        text name
+        char state
+    }
+    USER_ROLES {
+        uuid profile_id PK, FK
+        text role PK "ADMIN"
+        timestamptz granted_at
+    }
+    FOLLOWS {
+        uuid follower_id PK, FK
+        uuid followee_id PK, FK
+        timestamptz created_at
+    }
+    BLOCKS {
+        uuid blocker_id PK, FK
+        uuid blocked_id PK, FK
+        timestamptz created_at
+    }
+    CUISINES {
+        smallint id PK
+        text slug UK
+        text name UK
+        boolean in_passport
+    }
+    RESTAURANTS {
+        uuid id PK
+        text name
+        text address
+        text neighborhood
+        text city
+        char state
+        float lat
+        float lng
+        smallint cuisine_id FK
+        text cover_photo_path
+        text map_provider
+        text provider_place_id
+        restaurant_status status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    DISHES {
+        uuid id PK
+        uuid restaurant_id FK
+        text name
+        text name_key "gerada"
+        uuid added_by FK
+        uuid cover_photo_id FK
+        timestamptz created_at
+    }
+    WANT_TO_GO {
+        uuid profile_id PK, FK
+        uuid restaurant_id PK, FK
+        timestamptz created_at
+    }
+    VISITS {
+        uuid id PK
+        uuid author_id FK
+        uuid restaurant_id FK
+        smallint stars "1 a 5"
+        text comment
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    DISH_RATINGS {
+        uuid id PK
+        uuid visit_id FK
+        uuid dish_id FK
+        smallint score "0 a 100"
+        smallint position
+        timestamptz created_at
+    }
+    PHOTOS {
+        uuid id PK
+        uuid visit_id FK
+        uuid restaurant_id FK
+        uuid dish_id FK
+        photo_kind kind
+        text storage_path UK
+        integer width
+        integer height
+        smallint position
+        timestamptz created_at
+    }
+    LIKES {
+        uuid visit_id PK, FK
+        uuid profile_id PK, FK
+        timestamptz created_at
+    }
+    COMMENTS {
+        uuid id PK
+        uuid visit_id FK
+        uuid author_id FK
+        text body
+        timestamptz created_at
+    }
+    REPORTS {
+        uuid id PK
+        uuid reporter_id FK
+        report_target target_type
+        uuid target_id
+        text reason
+        text details
+        report_status status
+        timestamptz created_at
+        timestamptz resolved_at
+    }
+```
+
 ## Regras que valem para o código
 
 - Paginação por cursor (`created_at`, `id`) no feed e em listas que crescem sem limite; nunca `offset` nessas listas.
