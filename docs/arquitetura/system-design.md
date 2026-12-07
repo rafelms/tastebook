@@ -6,6 +6,63 @@ Versão completa e diagrama: [Tastebook: system design inicial](https://claude.a
 
 Um único backend: API Spring Boot em **monolito modular** (Spring Modulith). O Supabase entra só como infraestrutura: Postgres gerenciado, Auth (login com e-mail e Google) e Storage (fotos). O web (React, PWA) fala só com o Spring para dados; o app Kotlin Multiplatform vai consumir a mesma API depois.
 
+## Visão geral
+
+```mermaid
+flowchart LR
+    web["Web React (PWA)<br/>Vercel"]
+    app["App Kotlin Multiplatform<br/>(depois)"]
+
+    subgraph supabase["Supabase (infraestrutura)"]
+        auth["Auth<br/>e-mail e Google"]
+        db[("Postgres 17<br/>pg_trgm, unaccent, RLS")]
+        storage["Storage<br/>fotos"]
+    end
+
+    subgraph api["API Spring Boot (monolito modular)"]
+        filters["Filtros<br/>limite do corpo, JWT"]
+        modules["Módulos de negócio"]
+    end
+
+    web -- "login (SDK)" --> auth
+    app -. "login (SDK)" .-> auth
+    web -- "REST + access token" --> filters
+    app -. "REST + access token" .-> filters
+    filters -- "chaves públicas (JWKS, ES256)" --> auth
+    filters --> modules
+    modules -- "JPA, Flyway" --> db
+    modules -. "URL assinada (fase de fotos)" .-> storage
+    web -. "envio direto da foto" .-> storage
+```
+
+Linhas tracejadas são o que ainda não existe.
+
+## Fluxo de uma requisição
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Cliente (web)
+    participant A as Supabase Auth
+    participant F as RequestBodyLimitFilter
+    participant S as Spring Security
+    participant M as Controller e Service do módulo
+    participant D as Postgres
+
+    C->>A: login
+    A-->>C: access token (JWT ES256)
+    C->>F: requisição com Bearer token
+    F->>F: corpo até 16 KB, senão 413
+    F->>S: segue
+    S->>A: busca o JWKS (com cache do Spring)
+    S->>S: valida assinatura, emissor e audiência, senão 401
+    S->>M: chama o endpoint
+    M->>M: validação do DTO (400) e rate limit (429)
+    M->>D: consulta pelo repository
+    D-->>M: dados
+    M-->>C: DTO de resposta ou ProblemDetail
+```
+
 ## Camadas e responsabilidades
 
 | Responsabilidade | Onde fica | Como |
@@ -25,12 +82,45 @@ Um único backend: API Spring Boot em **monolito modular** (Spring Modulith). O 
 
 Um pacote por módulo dentro de `br.com.tastebook`: contas, social, restaurantes, visitas, feed, ranking, moderação. Cada módulo tem controller, service, DTOs, domínio e repository. O teste `ModularityTest` verifica que um módulo não acessa o interior de outro.
 
+```mermaid
+flowchart TB
+    subgraph raiz["br.com.tastebook (configuração geral)"]
+        config["TastebookApplication, SecurityConfig,<br/>OpenApiConfig, RequestBodyLimitFilter"]
+    end
+
+    subgraph negocio["Módulos de negócio"]
+        contas["contas<br/>perfil, cidades, AdminGuard, CurrentUser"]
+        social["social"]
+        restaurantes["restaurantes"]
+        visitas["visitas"]
+        feed["feed"]
+        ranking["ranking"]
+        moderacao["moderacao"]
+    end
+
+    subgraph tecnicos["Módulos técnicos"]
+        ratelimit["ratelimit<br/>RateLimiter, RateLimitPolicy"]
+        exception["exception<br/>ApiException, ErrorType, GlobalExceptionHandler"]
+    end
+
+    contas --> ratelimit
+    contas --> exception
+    ratelimit --> exception
+    raiz --> exception
+
+    classDef previsto stroke-dasharray: 5 5
+    class social,restaurantes,visitas,feed,ranking,moderacao previsto
+```
+
+As setas mostram de quem cada módulo depende hoje. Os módulos tracejados ainda não existem: as dependências entre eles entram no diagrama quando forem criados, sempre sem ciclos (regras na seção 4 do `AGENTS.md`).
+
 Pacotes transversais já existentes:
 
 | Pacote | Conteúdo |
 |---|---|
 | `exception` | `GlobalExceptionHandler`, `ApiException`, `ErrorType` |
-| raiz | `SecurityConfig` e a classe da aplicação |
+| `ratelimit` | `RateLimiter` e `RateLimitPolicy`: limite por usuário com Bucket4j em memória |
+| raiz | Classe da aplicação, `SecurityConfig`, `OpenApiConfig` (Swagger, só no perfil `dev`) e `RequestBodyLimitFilter` (corpo até 16 KB) |
 
 ## Contrato
 
