@@ -33,7 +33,7 @@ Guia para qualquer agente de IA que trabalhe neste repositório. Leia este arqui
 - **Sem co-autoria de IA.** Não adicionar `Co-Authored-By` de agente nem rodapés do tipo "Generated with" em commits ou PRs.
 - Não pedir review de PR a ninguém por enquanto.
 - Nada de `push --force` ou merge direto na `main`; tudo entra por PR com a CI verde.
-- **Limpeza de branches:** depois que o PR de um branch foi aprovado e mesclado, a `main` local é atualizada e o branch local é apagado. Use `git branch -d`; se o PR foi mesclado com squash, o Git recusa, e então só use `git branch -D` depois de conferir que `git diff main <branch>` não mostra diferença. Branch remoto mesclado também é apagado. Nunca apagar branch com trabalho não mesclado sem perguntar ao humano.
+- **Limpeza de branches:** depois que o PR de um branch foi aprovado e mesclado, a `main` local é atualizada e o branch local é apagado. Use `git branch -d`; se o PR foi mesclado com squash, o Git recusa, e então só use `git branch -D` depois de conferir que `git diff main <branch>` não mostra diferença. Branches remotos não são apagados: a limpeza é só local, ao terminar a tarefa, e o GitHub fica com "Automatically delete head branches" desligado. Nunca apagar branch com trabalho não mesclado sem perguntar ao humano.
 - Nunca commitar chaves, tokens, senhas ou arquivos `.env`.
 
 ## 4. Estrutura de pastas (Spring Modulith)

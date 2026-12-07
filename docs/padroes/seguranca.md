@@ -112,5 +112,6 @@ As fotos vão do cliente direto para o Supabase Storage por URL assinada (ver sy
 | Dependências | Dependabot alerts e security updates ligados |
 | Vulnerabilidades | Relato privado de vulnerabilidades ligado, com `SECURITY.md` |
 | Revisão | `CODEOWNERS` com `@rafelms`, sem pedido automático de review a outras pessoas |
+| Branches | "Automatically delete head branches" desligado: branches remotos ficam no GitHub; só os locais são apagados ao fim de cada tarefa (ver `AGENTS.md`) |
 
 Num repositório público o GitHub não permite desligar totalmente PRs vindos de forks; o limite de interação e o ruleset impedem que algo de fora seja comentado, aberto ou mesclado sem o dono.
