@@ -1,6 +1,6 @@
 # Etapa A. Base ponta a ponta
 
-- **Situação:** proposta, aguardando revisão do humano
+- **Situação:** em andamento
 - **Base no PRD:** RF-01, RF-02, RF-03, RF-80 e RF-85; semana 1 e parte da semana 6 da etapa 4
 - **Repositórios:** API (`rafelms/tastebook`) e front (`rafelms/tastebook-web`)
 
@@ -56,9 +56,11 @@ Login com Google, foto de avatar, seguir, editar o e-mail ou a senha pelo app, e
 - [ ] Sair e entrar de novo mantém o perfil.
 - [ ] CI verde nos dois repositórios.
 
-## Decisões a tomar com o humano antes de começar
+## Decisões do humano
 
-1. Login por e-mail e senha (proposto) ou por link mágico no e-mail.
+Decididas em 07/12/2026:
+
+1. Login por e-mail e senha.
 2. Endereço inicial do front: o domínio gratuito da Vercel até o domínio próprio ser registrado.
 
 ## Já feito
