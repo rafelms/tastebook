@@ -1,6 +1,6 @@
 # Fase 1. Cadastro, login e perfil
 
-- **Situação:** implementada; falta mesclar os PRs do limite do corpo e da cidade e aplicar a V8 no Supabase
+- **Situação:** implementada; falta mesclar o PR da cidade e aplicar a V8 no Supabase
 - **Base no PRD:** semana 1 da etapa 4; RF-01, RF-02, RF-03, RF-80 e RF-85
 
 ## Objetivo

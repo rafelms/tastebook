@@ -60,7 +60,7 @@ Toda classe nova que recebe dados de fora (controller, DTO, entidade, upload) é
 ### Abuso, DoS e DDoS
 
 - **Rate limiting** por usuário (id do JWT) e por IP nas rotas de escrita e nas rotas caras (publicar visita, comentar, curtir, denunciar, upload, busca), respondendo 429 com `ErrorType.TOO_MANY_REQUESTS`. O limite de envios do RF-39 é uma dessas regras.
-- Tamanho máximo do corpo da requisição e do upload configurado no servidor; requisições acima são recusadas antes de chegar ao controller.
+- Tamanho máximo do corpo da requisição: 16 KB (`RequestBodyLimitFilter`, primeiro filtro da cadeia, antes da autenticação). Com `Content-Length` acima do limite a requisição é recusada sem ler o corpo; sem `Content-Length` (envio em partes), a leitura para ao passar do limite. Nos dois casos a resposta é 413 com `ErrorType.CONTENT_TOO_LARGE`. Fotos não passam pela API (vão direto ao Storage), então o limite vale para todo JSON.
 - Paginação com tamanho máximo (50) em toda lista; nenhuma consulta sem limite.
 - Timeouts em chamadas externas (Supabase Auth, Storage) e no pool de conexões do banco.
 - Proteção contra DDoS volumétrico fica na borda (CDN ou proxy da hospedagem); a API cuida do abuso por usuário.

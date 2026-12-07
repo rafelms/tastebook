@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -59,6 +60,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        ApiException cause = findApiException(ex);
+        if (cause == null) {
+            return super.handleHttpMessageNotReadable(ex, headers, status, request);
+        }
+        ProblemDetail problem = handleApiException(cause);
+        return ResponseEntity.status(problem.getStatus()).body(problem);
+    }
+
+    @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> errors = new LinkedHashMap<>();
@@ -75,6 +87,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             Exception ex, @Nullable Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
         log.warn("Requisição recusada pelo Spring MVC: status={} message={}", statusCode.value(), ex.getMessage());
         return super.handleExceptionInternal(ex, body, headers, statusCode, request);
+    }
+
+    private static @Nullable ApiException findApiException(Throwable ex) {
+        for (Throwable current = ex; current != null; current = current.getCause()) {
+            if (current instanceof ApiException apiException) {
+                return apiException;
+            }
+        }
+        return null;
     }
 
     private ProblemDetail problem(HttpStatusCode status, String title, String detail) {
