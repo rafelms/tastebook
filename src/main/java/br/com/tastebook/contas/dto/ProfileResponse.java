@@ -12,8 +12,8 @@ public record ProfileResponse(
         @Schema(description = "Nome exibido", example = "Ana Silva")
         String displayName,
 
-        @Schema(description = "Cidade; ausente quando não informada", example = "Palmas")
-        String city,
+        @Schema(description = "Cidade; ausente quando não informada")
+        CityResponse city,
 
         @Schema(description = "Cor do avatar, de 0 a 7", example = "3")
         int avatarColor,
@@ -28,7 +28,7 @@ public record ProfileResponse(
         return new ProfileResponse(
                 profile.getUsername(),
                 profile.getDisplayName(),
-                profile.getCity(),
+                CityResponse.from(profile.getCity()),
                 profile.getAvatarColor(),
                 counts.getFollowers(),
                 counts.getFollowing());

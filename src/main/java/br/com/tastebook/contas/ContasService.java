@@ -27,6 +27,7 @@ class ContasService {
 
     private final ContasRepository repository;
     private final RateLimiter rateLimiter;
+    private final CitiesService citiesService;
 
     ProfileResponse getMine(UUID userId) {
         return toResponse(findOwn(userId));
@@ -55,7 +56,7 @@ class ContasService {
                 userId,
                 request.username(),
                 request.displayName(),
-                request.city(),
+                request.cityId() == null ? null : citiesService.find(request.cityId()),
                 Objects.requireNonNullElse(request.avatarColor(), DEFAULT_AVATAR_COLOR)));
         log.info("Perfil criado: profileId={}", userId);
         return toResponse(profile);
@@ -74,8 +75,10 @@ class ContasService {
         if (request.displayName() != null) {
             profile.changeDisplayName(request.displayName());
         }
-        if (request.city() != null) {
-            profile.changeCity(ProfileInputs.stripToNull(request.city()));
+        if (request.removesCity()) {
+            profile.changeCity(null);
+        } else if (request.cityId() != null) {
+            profile.changeCity(citiesService.find(request.cityId()));
         }
         if (request.avatarColor() != null) {
             profile.changeAvatarColor(request.avatarColor());

@@ -8,7 +8,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum RateLimitPolicy {
 
-    PROFILE_WRITE(10, Duration.ofMinutes(1));
+    PROFILE_WRITE(10, Duration.ofMinutes(1)),
+    CITY_SEARCH(120, Duration.ofMinutes(1));
 
     private final long capacity;
     private final Duration period;

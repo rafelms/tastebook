@@ -1,5 +1,6 @@
 package br.com.tastebook.contas.dto;
 
+import br.com.tastebook.contas.domain.City;
 import br.com.tastebook.contas.domain.Profile;
 import br.com.tastebook.contas.domain.ProfileInputs;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -14,19 +15,24 @@ public record UpdateProfileRequest(
         @Size(min = 1, max = Profile.DISPLAY_NAME_MAX)
         String displayName,
 
-        @Schema(description = "Nova cidade; texto vazio remove a cidade", example = "Palmas",
-                maxLength = Profile.CITY_MAX)
-        @Size(max = Profile.CITY_MAX)
-        String city,
+        @Schema(description = "Código IBGE da nova cidade; 0 remove a cidade", example = "1721000")
+        @Min(REMOVE_CITY)
+        @Max(City.IBGE_CODE_MAX)
+        Integer cityId,
 
         @Schema(description = "Nova cor do avatar, de 0 a 7", example = "5", minimum = "0", maximum = "7")
         @Min(0)
         @Max(Profile.AVATAR_COLOR_MAX)
         Integer avatarColor) {
 
+    public static final int REMOVE_CITY = 0;
+
     public UpdateProfileRequest {
         displayName = ProfileInputs.strip(displayName);
-        city = ProfileInputs.strip(city);
+    }
+
+    public boolean removesCity() {
+        return cityId != null && cityId == REMOVE_CITY;
     }
 
 }
