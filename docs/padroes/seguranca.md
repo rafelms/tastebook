@@ -13,7 +13,7 @@ O repositório é público, então segurança é prioridade desde o primeiro com
 
 ## Autenticação e autorização
 
-- O Supabase Auth emite o JWT; a API valida assinatura, emissor (`${SUPABASE_URL}/auth/v1`) e audiência (`authenticated`) pelo JWKS.
+- O Supabase Auth emite o JWT assinado com ES256 (chave assimétrica do projeto); a API valida assinatura, emissor (`${SUPABASE_URL}/auth/v1`) e audiência (`authenticated`) pelo JWKS. O algoritmo aceito é fixado em `jws-algorithms: ES256`, porque o padrão do Spring é só RS256. Se o Supabase trocar o tipo de chave, essa propriedade precisa acompanhar.
 - A API é stateless: sem sessão, sem CSRF (não há cookie de sessão).
 - **Menor privilégio:** toda rota exige autenticação por padrão (`SecurityConfig`). Uma rota pública precisa estar documentada aqui e liberada explicitamente.
 
