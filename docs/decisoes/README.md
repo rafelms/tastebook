@@ -8,3 +8,4 @@ Cada decisão que muda arquitetura, regra de negócio ou infraestrutura vira um 
 | [0002](0002-decisoes-de-produto-2026-12-06.md) | Decisões de produto que afetam o esquema | Aceita |
 | [0003](0003-tratamento-de-erros-e-logs.md) | Tratamento de erros único e padrão de logs | Proposta |
 | [0004](0004-repositorio-papeis-paginacao-pacote.md) | Repositório, papel de administrador, paginação e pacote | Aceita |
+| [0005](0005-hospedagem-da-api-no-render.md) | Hospedagem da API no Render | Aceita |
