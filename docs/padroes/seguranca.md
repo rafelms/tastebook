@@ -85,7 +85,8 @@ As fotos vão do cliente direto para o Supabase Storage por URL assinada (ver sy
 - Respostas de erro sem stack trace, SQL ou detalhes internos (já garantido pelo `GlobalExceptionHandler` e pelo perfil `prod`).
 - Checar dono do recurso no service em toda edição e exclusão (IDOR).
 - Não expor ids sequenciais nem dados de conta (e-mail) em responses.
-- Cabeçalhos de segurança e CORS restritos ao domínio do front quando ele existir.
+- CORS só para as origens do front, lidas de `CORS_ALLOWED_ORIGINS` (lista separada por vírgula, aceita padrões como `https://tastebook-web-*.vercel.app`), só em `/api/**`, com os métodos usados, os cabeçalhos `Authorization` e `Content-Type` e sem credenciais de cookie. No `prod` a variável é obrigatória; no `dev` o padrão é `http://localhost:5173`. Testado em `integration/security/CorsIntegrationTest`.
+- Cabeçalhos de segurança da página ficam no front (`vercel.json`); a API só responde JSON.
 - Logs nunca registram token, senha, e-mail ou conteúdo de arquivo.
 
 ## Pipeline de segurança (CI)
