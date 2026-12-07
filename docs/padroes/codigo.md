@@ -76,6 +76,7 @@ throw new ApiException(ErrorType.RESOURCE_NOT_FOUND, "Restaurante não encontrad
 | `FORBIDDEN` | 403 |
 | `RESOURCE_NOT_FOUND` | 404 |
 | `CONFLICT` | 409 |
+| `CONTENT_TOO_LARGE` | 413 |
 | `BUSINESS_RULE` | 422 |
 | `TOO_MANY_REQUESTS` | 429 |
 
