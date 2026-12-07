@@ -17,6 +17,7 @@ spring:
           issuer-uri: ${SUPABASE_URL:http://127.0.0.1:54321}/auth/v1
           jwk-set-uri: ${SUPABASE_URL:http://127.0.0.1:54321}/auth/v1/.well-known/jwks.json
           audiences: authenticated
+          jws-algorithms: ES256
 
 management:
   endpoints:
