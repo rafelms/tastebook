@@ -36,13 +36,44 @@ Guia para qualquer agente de IA que trabalhe neste repositório. Leia este arqui
 - **Limpeza de branches:** depois que o PR de um branch foi aprovado e mesclado, a `main` local é atualizada e o branch local é apagado. Use `git branch -d`; se o PR foi mesclado com squash, o Git recusa, e então só use `git branch -D` depois de conferir que `git diff main <branch>` não mostra diferença. Branch remoto mesclado também é apagado. Nunca apagar branch com trabalho não mesclado sem perguntar ao humano.
 - Nunca commitar chaves, tokens, senhas ou arquivos `.env`.
 
-## 4. Regras de código (resumo)
+## 4. Estrutura de pastas (Spring Modulith)
+
+O projeto é organizado **por módulo de negócio, não por camada**. Não existem pastas globais `controller/`, `service/` ou `repository/`: cada módulo tem as próprias camadas dentro dele. O Spring Modulith verifica as regras abaixo no `architecture/ModularityTest`, e o build falha se alguma for quebrada.
+
+```text
+br.com.tastebook/
+  TastebookApplication.java, SecurityConfig.java, OpenApiConfig.java   configuração geral
+  <modulo>/                           um módulo por assunto do negócio
+    <Modulo>Controller.java           implementa docs/<Modulo>Api
+    <Modulo>Service.java
+    <Modulo>Repository.java
+    <ClassePublica>.java              API do módulo para os outros módulos
+    domain/                           entidades JPA, enums e projeções
+    dto/                              requests e responses (records)
+    docs/                             interface <Modulo>Api com a documentação OpenAPI
+    internal/                         apoio usado só dentro do módulo
+  exception/                          módulo técnico: ApiException, ErrorType, GlobalExceptionHandler
+  ratelimit/                          módulo técnico: RateLimiter, RateLimitPolicy
+```
+
+Regras:
+
+1. **Cada pacote logo abaixo de `br.com.tastebook` é um módulo.** Módulos de negócio previstos: `contas`, `social`, `restaurantes`, `visitas`, `feed`, `ranking`, `moderacao`. Módulos técnicos: `exception`, `ratelimit`. Criar um módulo que não está nesta lista exige perguntar ao humano.
+2. **A raiz do módulo é a API pública.** Só as classes no pacote raiz do módulo (por exemplo `contas.AdminGuard`, `contas.CurrentUser`, `ratelimit.RateLimiter`) podem ser usadas por outros módulos. Deixe `public` apenas o que outro módulo realmente precisa; controller, service e repository ficam com visibilidade de pacote.
+3. **Subpacotes são internos.** `domain/`, `dto/`, `docs/` e `internal/` só são usados pelo próprio módulo. Um módulo nunca usa a entidade, o repository ou o DTO de outro: ele chama uma classe pública desse módulo, que devolve o dado de que precisa.
+4. **Sem dependência circular entre módulos.** Se `visitas` depende de `contas`, `contas` não pode depender de `visitas`.
+5. **Reação a algo de outro módulo é por evento.** Quando um módulo precisa avisar outros (por exemplo, conta excluída), ele publica um evento do Spring (`ApplicationEventPublisher`) e quem se interessa escuta (`@ApplicationModuleListener`). Como isso envolve execução assíncrona, avise o humano antes de implementar o primeiro evento.
+6. **Testes seguem o módulo:** `unit/<modulo>/` e `integration/<modulo>/`.
+7. **Na dúvida sobre em qual módulo algo fica, ou se o `ModularityTest` acusar uma dependência que parece necessária, pergunte ao humano** em vez de mover classes ou abrir exceções.
+
+## 5. Regras de código (resumo)
 
 O detalhe está em [docs/padroes/codigo.md](docs/padroes/codigo.md). Em resumo:
 
 - SOLID, design patterns quando resolvem um problema real, e padrão criacional adequado à implementação. Nada de overengineering.
 - Camadas: controller recebe e responde, service tem a regra de negócio, repository fala com o banco. Service não monta consultas nem persiste "na mão": acesso a dados sempre por métodos do repository, preferindo `@Query`.
 - Endpoints de lista sempre paginados. Entrada e saída sempre por DTOs (requests e responses), nunca entidades expostas.
+- Todo endpoint documentado no OpenAPI por uma interface `<Modulo>Api` em `docs/` que o controller implementa (detalhe em `docs/padroes/codigo.md`).
 - Métodos pequenos e legíveis, uma responsabilidade cada. Sem "god methods".
 - Injeção de dependência por construtor.
 - **Sem comentários no código.** Se um comentário parecer necessário, sugira ao humano e peça antes.
@@ -51,13 +82,13 @@ O detalhe está em [docs/padroes/codigo.md](docs/padroes/codigo.md). Em resumo:
 - Métodos HTTP e status corretos; rotas protegidas com o princípio do menor privilégio.
 - Se a implementação envolver threads, concorrência ou execução assíncrona, avise o humano antes.
 
-## 5. Testes
+## 6. Testes
 
 Todo código novo ou alterado vem com testes criados ou atualizados. Unitários para funções simples; integração (ponta a ponta, com Testcontainers) para fluxos e endpoints sensíveis.
 
 Os testes são organizados em pastas por tipo e, dentro delas, por módulo: `unit/<modulo>/`, `integration/<modulo>/`, `architecture/` e `support/` (apoio compartilhado). Detalhe em [docs/padroes/testes.md](docs/padroes/testes.md).
 
-## 6. Segurança e dados
+## 7. Segurança e dados
 
 - **Segurança é parte de construir a classe, não um passo depois.** Ao criar controller, DTO, entidade ou upload, o agente aplica a seção "Implementação segura" de [docs/padroes/seguranca.md](docs/padroes/seguranca.md):
   - Spring Validation em todos os campos de DTOs e entidades, com limites de tamanho e faixa, mais `check` no banco.
@@ -68,7 +99,7 @@ Os testes são organizados em pastas por tipo e, dentro delas, por módulo: `uni
 - Segredos só em variáveis de ambiente, sem valores no código, também no frontend. Modelo em `.env.example`.
 - Questões de LGPD, proteção e armazenamento de dados: consultar o fork [rafelms/leis](https://github.com/rafelms/leis), sempre atualizando o fork a partir do repositório de origem antes de usar a informação. Procedimento em [docs/legal/lgpd.md](docs/legal/lgpd.md).
 
-## 7. Comandos
+## 8. Comandos
 
 O build exige JDK 21 e o Docker em execução (Testcontainers e Docker Compose).
 

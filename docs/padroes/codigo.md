@@ -19,10 +19,11 @@ Um pacote por módulo de negócio dentro de `br.com.tastebook` (contas, social, 
   <Modulo>Repository.java
   domain/        entidades JPA e enums do módulo
   dto/           requests e responses (records)
+  docs/          interface <Modulo>Api com a documentação OpenAPI que o controller implementa
   internal/      classes que outros módulos não podem usar
 ```
 
-Pacotes transversais: `exception/` (tratamento de erros) e a configuração de segurança na raiz. Um módulo só usa de outro o que está no pacote raiz desse módulo; o `ModularityTest` garante isso.
+Pacotes transversais: os módulos técnicos `exception/` (tratamento de erros) e `ratelimit/` (limite de requisições), e as configurações (`SecurityConfig`, `OpenApiConfig`) na raiz. Um módulo só usa de outro o que está no pacote raiz desse módulo; subpacotes são internos. Dependência circular é proibida, e reação a algo de outro módulo é por evento. O `ModularityTest` garante essas regras. Regras completas em `AGENTS.md`, seção 4.
 
 ## Camadas
 
@@ -52,6 +53,14 @@ Todo endpoint que devolve lista é paginado. O tipo depende da finalidade do end
 
 - Páginas numeradas usam tamanho padrão 20 e máximo 50 (configurado em `application.yaml`).
 - Na dúvida sobre qual tipo um endpoint novo deve usar, pergunte ao humano.
+
+## Documentação da API (OpenAPI)
+
+- Todo controller implementa uma interface `<Modulo>Api` no pacote `docs/` do módulo. A interface tem `@Tag` (um grupo por controller no Swagger), `@Operation` com resumo e descrição de cada endpoint e um `@ApiResponse` para cada status possível, com `ProblemDetail` nos erros.
+- As restrições de validação dos parâmetros (`@Valid`, `@NotBlank`, `@Size`) ficam na interface, que é o contrato; o controller só tem as anotações de rota (`@GetMapping`, `@RequestBody`, `@PathVariable`).
+- DTOs têm `@Schema` com descrição e exemplo em cada campo.
+- Endpoint novo ou alterado só está pronto com a documentação atualizada; o `ApiDocsIntegrationTest` confere o documento gerado.
+- O Swagger fica em `http://localhost:8080/swagger-ui.html`, só no perfil `dev`, com os grupos fechados ao abrir (`doc-expansion: none`). O botão "Authorize" recebe o access token do Supabase.
 
 ## Tratamento de erros
 

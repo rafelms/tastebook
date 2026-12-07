@@ -1,12 +1,10 @@
 package br.com.tastebook.contas;
 
+import br.com.tastebook.contas.docs.ContasApi;
 import br.com.tastebook.contas.dto.CreateProfileRequest;
 import br.com.tastebook.contas.dto.ProfileResponse;
 import br.com.tastebook.contas.dto.UpdateProfileRequest;
 import br.com.tastebook.contas.dto.UsernameAvailabilityResponse;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -26,38 +24,41 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
-class ContasController {
+class ContasController implements ContasApi {
 
-    private static final int USERNAME_INPUT_MAX = 40;
     private static final URI MY_PROFILE = URI.create("/api/me");
 
     private final ContasService service;
 
+    @Override
     @GetMapping("/me")
-    ProfileResponse getMine(@AuthenticationPrincipal Jwt jwt) {
+    public ProfileResponse getMine(@AuthenticationPrincipal Jwt jwt) {
         return service.getMine(CurrentUser.id(jwt));
     }
 
+    @Override
     @PostMapping("/me")
-    ResponseEntity<ProfileResponse> create(
-            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateProfileRequest request) {
+    public ResponseEntity<ProfileResponse> create(
+            @AuthenticationPrincipal Jwt jwt, @RequestBody CreateProfileRequest request) {
         ProfileResponse created = service.create(CurrentUser.id(jwt), request);
         return ResponseEntity.created(MY_PROFILE).body(created);
     }
 
+    @Override
     @PatchMapping("/me")
-    ProfileResponse update(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody UpdateProfileRequest request) {
+    public ProfileResponse update(@AuthenticationPrincipal Jwt jwt, @RequestBody UpdateProfileRequest request) {
         return service.update(CurrentUser.id(jwt), request);
     }
 
+    @Override
     @GetMapping("/profiles/username-availability")
-    UsernameAvailabilityResponse checkUsernameAvailability(
-            @RequestParam @NotBlank @Size(max = USERNAME_INPUT_MAX) String username) {
+    public UsernameAvailabilityResponse checkUsernameAvailability(@RequestParam String username) {
         return service.checkAvailability(username);
     }
 
+    @Override
     @GetMapping("/profiles/{username}")
-    ProfileResponse getByUsername(@PathVariable @Size(max = USERNAME_INPUT_MAX) String username) {
+    public ProfileResponse getByUsername(@PathVariable String username) {
         return service.getByUsername(username);
     }
 

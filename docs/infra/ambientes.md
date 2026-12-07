@@ -34,6 +34,10 @@ Requisitos: JDK 21 e Docker Desktop em execução.
 $env:JAVA_HOME = "C:\Users\Rafael\.jdks\ms-21.0.10"; .\mvnw.cmd spring-boot:run
 ```
 
+Com a aplicação no perfil `dev`, a documentação da API fica em http://localhost:8080/swagger-ui.html.
+
+O Postgres do `compose.yaml` fica na porta `55432` da máquina (banco, usuário e senha `tastebook`), fora da `5432` padrão para não conflitar com outros bancos locais. O Spring Boot descobre a porta sozinho pelo Docker Compose; os testes usam Testcontainers em porta aleatória e não dependem dela.
+
 ## Observabilidade
 
 - Hoje: Actuator com `health` e `info` públicos; `modulith` exposto só no perfil `dev`.
