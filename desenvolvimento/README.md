@@ -8,6 +8,7 @@ Esta pasta acompanha a construção do Tastebook: o que cada fase deve entregar,
 |---|---|
 | [fases/](fases/) | Um arquivo por fase: objetivo, entregas, etapas, critérios de pronto e decisões tomadas |
 | [sessoes/](sessoes/) | Um relatório por dia de trabalho, `AAAA-MM-DD.md`, com o que foi feito, as escolhas e as decisões |
+| [agentes.md](agentes.md) | Time de agentes do backend: papéis, fluxo de trabalho, comunicação com o frontend e como retomar |
 
 ## Fases
 
