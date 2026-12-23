@@ -48,8 +48,11 @@ class DishesService {
     }
 
     private String validTerm(String query) {
-        String term = Objects.requireNonNullElse(query, "");
-        if (!term.isEmpty() && SearchTerms.significantLength(term) == 0) {
+        if (query == null || query.isEmpty()) {
+            return "";
+        }
+        String term = DishNames.clean(query);
+        if (SearchTerms.significantLength(term) == 0) {
             throw new ApiException(ErrorType.BAD_REQUEST, "Digite pelo menos uma letra para buscar o prato");
         }
         return term.strip();

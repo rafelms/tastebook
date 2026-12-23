@@ -1,4 +1,4 @@
-package br.com.tastebook.visitas.internal;
+package br.com.tastebook.restaurantes;
 
 import br.com.tastebook.comum.PlainText;
 import java.util.Set;

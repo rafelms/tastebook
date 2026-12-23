@@ -20,4 +20,8 @@ public record CursorPage<T>(
         return new CursorPage<>(mapper.apply(page), next);
     }
 
+    public <R> CursorPage<R> map(Function<T, R> mapper) {
+        return new CursorPage<>(items.stream().map(mapper).toList(), nextCursor);
+    }
+
 }

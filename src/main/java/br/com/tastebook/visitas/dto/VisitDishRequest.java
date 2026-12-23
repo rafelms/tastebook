@@ -2,8 +2,8 @@ package br.com.tastebook.visitas.dto;
 
 import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.comum.VisibleText;
+import br.com.tastebook.restaurantes.DishNames;
 import br.com.tastebook.visitas.domain.DishRating;
-import br.com.tastebook.visitas.internal.DishNames;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

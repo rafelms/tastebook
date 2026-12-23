@@ -8,10 +8,8 @@ import br.com.tastebook.exception.ApiException;
 import br.com.tastebook.exception.ErrorType;
 import br.com.tastebook.ratelimit.RateLimitPolicy;
 import br.com.tastebook.ratelimit.RateLimiter;
-import br.com.tastebook.restaurantes.DishInfo;
 import br.com.tastebook.restaurantes.RestaurantCatalog;
 import br.com.tastebook.restaurantes.RestaurantInfo;
-import br.com.tastebook.visitas.domain.DishRating;
 import br.com.tastebook.visitas.domain.RatedDish;
 import br.com.tastebook.visitas.domain.Visit;
 import br.com.tastebook.visitas.dto.DishRatingResponse;
@@ -38,6 +36,7 @@ class VisitListsService {
     private final AuthorLookup authorLookup;
     private final RestaurantCatalog restaurantCatalog;
     private final RateLimiter rateLimiter;
+    private final VisitAssembler assembler;
 
     CursorPage<VisitResponse> restaurantVisits(UUID userId, UUID restaurantId, String cursor, int size) {
         rateLimiter.acquire(RateLimitPolicy.RESTAURANT_VISITS_LIST, userId);
@@ -52,7 +51,9 @@ class VisitListsService {
                 size,
                 scope,
                 visit -> new Cursor(visit.getCreatedAt(), visit.getId()),
-                page -> toResponses(page, VisitRestaurantResponse.from(restaurant)));
+                page -> assembler.assemble(page, Map.of(restaurant.id(), restaurant)).stream()
+                        .map(this::toResponse)
+                        .toList());
     }
 
     CursorPage<DishRatingResponse> dishRatings(UUID userId, UUID dishId, String cursor, int size) {
@@ -81,37 +82,17 @@ class VisitListsService {
                 .toList();
     }
 
-    private List<VisitResponse> toResponses(List<Visit> visits, VisitRestaurantResponse restaurant) {
-        if (visits.isEmpty()) {
-            return List.of();
-        }
-        List<DishRating> ratings = ratingRepository.findByVisits(visits.stream().map(Visit::getId).toList());
-        Map<UUID, DishInfo> dishes = restaurantCatalog.findDishes(
-                ratings.stream().map(DishRating::getDishId).collect(Collectors.toSet()));
-        Map<UUID, List<VisitDishResponse>> dishesByVisit = ratings.stream()
-                .filter(rating -> dishes.containsKey(rating.getDishId()))
-                .collect(Collectors.groupingBy(
-                        DishRating::getVisitId,
-                        Collectors.mapping(rating -> toDish(rating, dishes.get(rating.getDishId())),
-                                Collectors.toList())));
-        Map<UUID, AuthorInfo> authors = authorLookup.findAll(
-                visits.stream().map(Visit::getAuthorId).collect(Collectors.toSet()));
-        return visits.stream()
-                .filter(visit -> authors.containsKey(visit.getAuthorId()))
-                .map(visit -> new VisitResponse(
-                        visit.getId(),
-                        VisitAuthorResponse.from(authors.get(visit.getAuthorId())),
-                        restaurant,
-                        visit.getStars(),
-                        visit.getComment(),
-                        dishesByVisit.getOrDefault(visit.getId(), List.of()),
-                        visit.getCreatedAt()))
-                .toList();
-    }
-
-    private VisitDishResponse toDish(DishRating rating, DishInfo dish) {
-        Integer score = rating.getScore() == null ? null : rating.getScore().intValue();
-        return new VisitDishResponse(dish.id(), dish.name(), score);
+    private VisitResponse toResponse(VisitInfo visit) {
+        return new VisitResponse(
+                visit.id(),
+                VisitAuthorResponse.from(visit.author()),
+                VisitRestaurantResponse.from(visit.restaurant()),
+                visit.stars(),
+                visit.comment(),
+                visit.dishes().stream()
+                        .map(dish -> new VisitDishResponse(dish.id(), dish.name(), dish.score()))
+                        .toList(),
+                visit.createdAt());
     }
 
 }

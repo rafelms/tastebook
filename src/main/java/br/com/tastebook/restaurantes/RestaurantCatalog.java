@@ -39,6 +39,17 @@ public class RestaurantCatalog {
     }
 
     @Transactional(readOnly = true)
+    public Map<UUID, RestaurantInfo> findAllActive(Collection<UUID> restaurantIds) {
+        if (restaurantIds.isEmpty()) {
+            return Map.of();
+        }
+        return restaurantRepository.findAllByStatus(restaurantIds, RestaurantStatus.active).stream()
+                .map(restaurant -> new RestaurantInfo(
+                        restaurant.getId(), restaurant.getName(), restaurant.getNeighborhood()))
+                .collect(Collectors.toMap(RestaurantInfo::id, Function.identity()));
+    }
+
+    @Transactional(readOnly = true)
     public boolean isDishVisible(UUID dishId) {
         return dishRepository.isInActiveRestaurant(dishId);
     }

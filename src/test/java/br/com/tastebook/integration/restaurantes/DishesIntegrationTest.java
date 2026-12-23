@@ -93,6 +93,20 @@ class DishesIntegrationTest {
     }
 
     @Test
+    void termIsCleanedLikeADishName() throws Exception {
+        rated("Arroz Doce", 80);
+        rated("Temaki", 80);
+        rated("Bolo \uD83C\uDFF3\uFE0F\u200D\uD83C\uDF08", 80);
+
+        menu("Arroz\u00A0Doce").andExpect(jsonPath("$.items[*].name").value(contains("Arroz Doce")));
+        menu("Te\u200Bmaki").andExpect(jsonPath("$.items[*].name").value(contains("Temaki")));
+        menu("\uD83C\uDFF3\uFE0F\u200D\uD83C\uDF08").andExpect(jsonPath("$.totalItems").value(1));
+        for (String term : new String[] {"\u200B", "\u00A0\u2060", "Te\u200Bmaki\u202E"}) {
+            menu(term).andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
     void wildcardsSqlAndHtmlAreSearchedAsText() throws Exception {
         rated("100% cacau", 80);
         rated("Comum", 80);
