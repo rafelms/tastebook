@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import br.com.tastebook.exception.ApiException;
 import br.com.tastebook.exception.ErrorType;
 import br.com.tastebook.exception.GlobalExceptionHandler;
+import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ProblemDetail;
@@ -52,6 +53,24 @@ class GlobalExceptionHandlerTest {
 
         assertThat(problem.getStatus()).isEqualTo(409);
         assertThat(problem.getDetail()).doesNotContain("duplicate key");
+    }
+
+    @Test
+    void invalidDataRejectedByTheDatabaseReturns400() {
+        assertThat(statusFor("22021")).isEqualTo(400);
+        assertThat(statusFor("23514")).isEqualTo(400);
+        assertThat(statusFor("23502")).isEqualTo(400);
+    }
+
+    @Test
+    void uniqueAndForeignKeyViolationsStayAs409() {
+        assertThat(statusFor("23505")).isEqualTo(409);
+        assertThat(statusFor("23503")).isEqualTo(409);
+    }
+
+    private int statusFor(String sqlState) {
+        return handler.handleDataIntegrity(
+                new DataIntegrityViolationException("erro", new SQLException("erro", sqlState))).getStatus();
     }
 
     @Test

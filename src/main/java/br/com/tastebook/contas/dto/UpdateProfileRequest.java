@@ -1,5 +1,6 @@
 package br.com.tastebook.contas.dto;
 
+import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.contas.domain.Profile;
 import br.com.tastebook.contas.domain.ProfileInputs;
 import br.com.tastebook.localidades.CityInfo;
@@ -13,6 +14,7 @@ public record UpdateProfileRequest(
         @Schema(description = "Novo nome exibido", example = "Ana Maria Silva", minLength = 1,
                 maxLength = Profile.DISPLAY_NAME_MAX)
         @Size(min = 1, max = Profile.DISPLAY_NAME_MAX)
+        @VisibleText
         String displayName,
 
         @Schema(description = "Código IBGE da nova cidade; 0 remove a cidade", example = "1721000")

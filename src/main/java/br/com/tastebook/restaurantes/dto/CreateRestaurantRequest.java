@@ -1,5 +1,6 @@
 package br.com.tastebook.restaurantes.dto;
 
+import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.localidades.CityInfo;
 import br.com.tastebook.restaurantes.domain.Restaurant;
 import br.com.tastebook.restaurantes.domain.RestaurantDetails;
@@ -19,18 +20,21 @@ public record CreateRestaurantRequest(
         @Schema(description = "Nome", example = "Sushi do Lago", maxLength = Restaurant.NAME_MAX,
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
+        @VisibleText
         @Size(max = Restaurant.NAME_MAX)
         String name,
 
         @Schema(description = "Endereço", example = "Quadra 104 Sul, Rua SE 1, 10",
                 maxLength = Restaurant.ADDRESS_MAX, requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
+        @VisibleText
         @Size(max = Restaurant.ADDRESS_MAX)
         String address,
 
         @Schema(description = "Bairro", example = "Plano Diretor Sul", maxLength = Restaurant.NEIGHBORHOOD_MAX,
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
+        @VisibleText
         @Size(max = Restaurant.NEIGHBORHOOD_MAX)
         String neighborhood,
 

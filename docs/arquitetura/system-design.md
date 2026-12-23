@@ -102,7 +102,7 @@ flowchart TB
     subgraph tecnicos["Módulos técnicos"]
         ratelimit["ratelimit<br/>RateLimiter, RateLimitPolicy"]
         exception["exception<br/>ApiException, ErrorType, GlobalExceptionHandler"]
-        comum["comum<br/>CurrentUser, PageResponse, SearchTerms"]
+        comum["comum<br/>CurrentUser, PageResponse,<br/>SearchTerms, VisibleText"]
     end
 
     contas --> localidades
@@ -134,7 +134,7 @@ Pacotes transversais já existentes:
 |---|---|
 | `exception` | `GlobalExceptionHandler`, `ApiException`, `ErrorType` |
 | `ratelimit` | `RateLimiter` e `RateLimitPolicy`: limite por usuário com Bucket4j em memória |
-| `comum` | `CurrentUser`, `PageResponse` e `SearchTerms`, usados por mais de um módulo |
+| `comum` | `CurrentUser`, `PageResponse`, `SearchTerms` e `VisibleText`, usados por mais de um módulo |
 | raiz | Classe da aplicação, `SecurityConfig`, `OpenApiConfig` (Swagger, só no perfil `dev`) e `RequestBodyLimitFilter` (corpo até 16 KB) |
 
 ## Contrato
