@@ -1,5 +1,6 @@
 package br.com.tastebook.contas.dto;
 
+import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.contas.domain.Profile;
 import br.com.tastebook.contas.domain.ProfileInputs;
 import br.com.tastebook.localidades.CityInfo;
@@ -22,6 +23,7 @@ public record CreateProfileRequest(
         @Schema(description = "Nome exibido", example = "Ana Silva", maxLength = Profile.DISPLAY_NAME_MAX,
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
+        @VisibleText
         @Size(max = Profile.DISPLAY_NAME_MAX)
         String displayName,
 

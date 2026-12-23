@@ -1,8 +1,10 @@
 package br.com.tastebook.exception;
 
 import jakarta.validation.ConstraintViolationException;
+import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -22,6 +24,9 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    private static final String DATA_EXCEPTION_CLASS = "22";
+    private static final Set<String> INVALID_VALUE_STATES = Set.of("23502", "23514");
 
     @ExceptionHandler(ApiException.class)
     public ProblemDetail handleApiException(ApiException ex) {
@@ -50,6 +55,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
         log.warn("Violação de integridade no banco: {}", ex.getMostSpecificCause().getMessage());
+        if (isInvalidData(ex)) {
+            return problem(HttpStatus.BAD_REQUEST, ErrorType.BAD_REQUEST.getTitle(), "Dados inválidos");
+        }
         return problem(HttpStatus.CONFLICT, ErrorType.CONFLICT.getTitle(), "A operação conflita com dados existentes");
     }
 
@@ -96,6 +104,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             }
         }
         return null;
+    }
+
+    private static boolean isInvalidData(DataIntegrityViolationException ex) {
+        return ex.getMostSpecificCause() instanceof SQLException cause
+                && cause.getSQLState() != null
+                && (cause.getSQLState().startsWith(DATA_EXCEPTION_CLASS)
+                        || INVALID_VALUE_STATES.contains(cause.getSQLState()));
     }
 
     private ProblemDetail problem(HttpStatusCode status, String title, String detail) {

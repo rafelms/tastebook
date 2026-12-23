@@ -13,6 +13,12 @@ class SearchTermsTest {
     }
 
     @Test
+    void lookalikesThatTheDatabaseTurnsIntoWildcardsAreEscaped() {
+        assertThat(SearchTerms.escapeLike("\uFF05\uFE6A\uFF3F")).isEqualTo("\\%\\%\\_");
+        assertThat(SearchTerms.escapeLike("\uFF3C\uFE68\u2216")).isEqualTo("\\\\\\\\\\\\");
+    }
+
+    @Test
     void plainTextIsKept() {
         assertThat(SearchTerms.escapeLike("São Paulo")).isEqualTo("São Paulo");
     }
