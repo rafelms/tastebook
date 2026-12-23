@@ -34,7 +34,7 @@ O contrato de cada endpoint (rota, corpo, respostas e erros) é definido na tare
 | Módulo | Tipo | Conteúdo |
 |---|---|---|
 | `localidades` | negócio | Busca de cidades do IBGE e consulta de cidade por id para os outros módulos |
-| `comum` | técnico | `CurrentUser`, `PageResponse`, `SearchTerms` e `VisibleText`, usados por mais de um módulo |
+| `comum` | técnico | `CurrentUser`, paginação, termos de busca e regras de texto, usados por mais de um módulo |
 
 Mover só as cidades criaria dependência circular: `contas` usa cidades, e a busca de cidades usa o `CurrentUser`, que estava em `contas`.
 

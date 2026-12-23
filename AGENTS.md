@@ -65,7 +65,7 @@ br.com.tastebook/
     internal/                         apoio usado só dentro do módulo
   exception/                          módulo técnico: ApiException, ErrorType, GlobalExceptionHandler
   ratelimit/                          módulo técnico: RateLimiter, RateLimitPolicy
-  comum/                              módulo técnico: CurrentUser, PageResponse, SearchTerms, PlainText, VisibleText, SafeText
+  comum/                              módulo técnico: CurrentUser, PageResponse, SearchTerms, PlainText, VisibleText, SafeText, Cursor, CursorPage
 ```
 
 Regras:
