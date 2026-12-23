@@ -23,8 +23,8 @@ Decidido com o humano em 07/12/2026: depois da fase 1, o trabalho segue em etapa
 
 | Etapa | Entrega | Pronta quando | Situação |
 |---|---|---|---|
-| [A. Base ponta a ponta](fases/etapa-a-base-ponta-a-ponta.md) | Repositório do front, login pelo Supabase, cadastro do perfil com busca de cidade, tela de perfil; API publicada no Render ([ADR 0005](../docs/decisoes/0005-hospedagem-da-api-no-render.md)) e front na Vercel | Uma pessoa cria a conta e vê o próprio perfil no site publicado | Não iniciada |
-| B. Núcleo do MVP | Restaurantes cadastrados pela equipe (rota de `ADMIN`), busca de restaurante, nova visita sem fotos (estrelas, pratos com nota, comentário), página do restaurante com cardápio da galera e "quem já foi", feed "Todos" | Uma pessoa posta uma visita e ela aparece no feed e na página do restaurante | Não iniciada |
+| [A. Base ponta a ponta](fases/etapa-a-base-ponta-a-ponta.md) | Repositório do front, login pelo Supabase, cadastro do perfil com busca de cidade, tela de perfil; API publicada no Render ([ADR 0005](../docs/decisoes/0005-hospedagem-da-api-no-render.md)) e front na Vercel | Uma pessoa cria a conta e vê o próprio perfil no site publicado | Em andamento |
+| [B. Núcleo do MVP](fases/etapa-b-nucleo-do-mvp.md) | Restaurantes cadastrados pela equipe (rota de `ADMIN`), busca de restaurante, nova visita sem fotos (estrelas, pratos com nota, comentário), página do restaurante com cardápio da galera e "quem já foi", feed "Todos" | Uma pessoa posta uma visita e ela aparece no feed e na página do restaurante | Em andamento |
 | C. Social | Seguir, feed "Amigos", curtir, comentar, "Quero ir", perfil de outras pessoas com abas | Um grupo de amigos usa entre si | Não iniciada |
 | D. Fotos | Envio direto ao Storage com URL assinada, galeria no post, fotos do ambiente e dos pratos | Visita completa como no PRD | Não iniciada |
 | E. Mapa, ranking e passaporte | Mapa com pinos "Já fui" e "Quero ir", ranking com filtro por cozinha, estatísticas e passaporte de sabores | Critérios de produto do PRD atendidos | Não iniciada |
