@@ -2,11 +2,14 @@ package br.com.tastebook.restaurantes;
 
 import br.com.tastebook.exception.ApiException;
 import br.com.tastebook.exception.ErrorType;
+import br.com.tastebook.restaurantes.domain.Dish;
 import br.com.tastebook.restaurantes.domain.RestaurantStatus;
 import br.com.tastebook.restaurantes.domain.UpsertedDish;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -24,10 +27,29 @@ public class RestaurantCatalog {
 
     @Transactional(readOnly = true)
     public RestaurantInfo requireActive(UUID restaurantId) {
+        return findActive(restaurantId)
+                .orElseThrow(() -> new ApiException(ErrorType.BUSINESS_RULE, "Restaurante não encontrado"));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<RestaurantInfo> findActive(UUID restaurantId) {
         return restaurantRepository.findByStatus(restaurantId, RestaurantStatus.active)
                 .map(restaurant -> new RestaurantInfo(
-                        restaurant.getId(), restaurant.getName(), restaurant.getNeighborhood()))
-                .orElseThrow(() -> new ApiException(ErrorType.BUSINESS_RULE, "Restaurante não encontrado"));
+                        restaurant.getId(), restaurant.getName(), restaurant.getNeighborhood()));
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isDishVisible(UUID dishId) {
+        return dishRepository.isInActiveRestaurant(dishId);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, DishInfo> findDishes(Collection<UUID> dishIds) {
+        if (dishIds.isEmpty()) {
+            return Map.of();
+        }
+        return dishRepository.findDishes(dishIds).stream()
+                .collect(Collectors.toMap(Dish::getId, dish -> new DishInfo(dish.getId(), dish.getName())));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

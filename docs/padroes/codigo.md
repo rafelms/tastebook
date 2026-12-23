@@ -23,7 +23,7 @@ Um pacote por módulo de negócio dentro de `br.com.tastebook` (contas, localida
   internal/      classes que outros módulos não podem usar
 ```
 
-Pacotes transversais: os módulos técnicos `exception/` (tratamento de erros), `ratelimit/` (limite de requisições) e `comum/` (usuário atual, resposta paginada, termos de busca e regras de texto), e as configurações (`SecurityConfig`, `OpenApiConfig`) na raiz. Um módulo só usa de outro o que está no pacote raiz desse módulo; subpacotes são internos. Dependência circular é proibida, e reação a algo de outro módulo é por evento. O `ModularityTest` garante essas regras. Regras completas em `AGENTS.md`, seção 4.
+Pacotes transversais: os módulos técnicos `exception/` (tratamento de erros), `ratelimit/` (limite de requisições) e `comum/` (usuário atual, resposta paginada, termos de busca, regras de texto e cursor), e as configurações (`SecurityConfig`, `OpenApiConfig`) na raiz. Um módulo só usa de outro o que está no pacote raiz desse módulo; subpacotes são internos. Dependência circular é proibida, e reação a algo de outro módulo é por evento. O `ModularityTest` garante essas regras. Regras completas em `AGENTS.md`, seção 4.
 
 ## Camadas
 
@@ -51,7 +51,8 @@ Todo endpoint que devolve lista é paginado. O tipo depende da finalidade do end
 | Cursor (`created_at`, `id`) | Rolagem infinita e listas que crescem sem limite, onde chega item novo enquanto a pessoa rola | `{ items, nextCursor }` | Feed, visitas de um restaurante, comentários, avaliações de um prato |
 | Páginas numeradas (`Pageable`) | Listas menores em que total e número da página ajudam | `{ items, page, size, totalItems, totalPages }` | Ranking, restaurantes por filtro, busca, lista "Quero ir" |
 
-- Páginas numeradas usam tamanho padrão 20 e máximo 50 (configurado em `application.yaml`).
+- Páginas numeradas usam tamanho padrão 20 e máximo 50 (configurado em `application.yaml`). O cardápio do restaurante usa páginas numeradas.
+- O cursor usa `comum.Cursor` e `comum.CursorPage`: texto opaco para o cliente, ligado à rota e ao recurso, com `created_at` em microssegundos. Cursor inválido ou de outra lista dá 400. A verificação não é uma assinatura: o cursor só indica a posição, e a consulta sempre filtra pelo recurso. O tamanho padrão é 20 e o máximo, 50.
 - Na dúvida sobre qual tipo um endpoint novo deve usar, pergunte ao humano.
 
 ## Documentação da API (OpenAPI)

@@ -92,8 +92,8 @@ flowchart TB
         contas["contas<br/>perfil, AdminGuard"]
         localidades["localidades<br/>cidades do IBGE"]
         social["social"]
-        restaurantes["restaurantes<br/>cadastro pela equipe, cozinhas"]
-        visitas["visitas<br/>publicação de visitas"]
+        restaurantes["restaurantes<br/>cadastro pela equipe, cozinhas, cardápio"]
+        visitas["visitas<br/>publicação e leitura de visitas"]
         feed["feed"]
         ranking["ranking"]
         moderacao["moderacao"]
@@ -102,7 +102,7 @@ flowchart TB
     subgraph tecnicos["Módulos técnicos"]
         ratelimit["ratelimit<br/>RateLimiter, RateLimitPolicy"]
         exception["exception<br/>ApiException, ErrorType, GlobalExceptionHandler"]
-        comum["comum<br/>CurrentUser, PageResponse,<br/>SearchTerms,<br/>PlainText, VisibleText, SafeText"]
+        comum["comum<br/>CurrentUser, PageResponse,<br/>SearchTerms,<br/>PlainText, VisibleText, SafeText,<br/>Cursor, CursorPage"]
     end
 
     contas --> localidades
@@ -139,7 +139,7 @@ Pacotes transversais já existentes:
 |---|---|
 | `exception` | `GlobalExceptionHandler`, `ApiException`, `ErrorType` |
 | `ratelimit` | `RateLimiter` e `RateLimitPolicy`: limite por usuário com Bucket4j em memória |
-| `comum` | `CurrentUser`, `PageResponse`, `SearchTerms`, `PlainText`, `VisibleText` e `SafeText`, usados por mais de um módulo |
+| `comum` | `CurrentUser`, `PageResponse`, `SearchTerms`, `PlainText`, `VisibleText`, `SafeText`, `Cursor` e `CursorPage`, usados por mais de um módulo |
 | raiz | Classe da aplicação, `SecurityConfig`, `OpenApiConfig` (Swagger, só no perfil `dev`) e `RequestBodyLimitFilter` (corpo até 16 KB) |
 
 ## Contrato
