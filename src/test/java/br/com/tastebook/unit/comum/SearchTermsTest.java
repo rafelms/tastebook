@@ -19,6 +19,14 @@ class SearchTermsTest {
     }
 
     @Test
+    void marksThatNormalizationRemovesDoNotCount() {
+        assertThat(SearchTerms.significantLength("\u0301\u0301")).isZero();
+        assertThat(SearchTerms.significantLength("\u0301 \u20DD")).isZero();
+        assertThat(SearchTerms.significantLength("e\u0301")).isEqualTo(1);
+        assertThat(SearchTerms.significantLength("  pé ")).isEqualTo(2);
+    }
+
+    @Test
     void plainTextIsKept() {
         assertThat(SearchTerms.escapeLike("São Paulo")).isEqualTo("São Paulo");
     }

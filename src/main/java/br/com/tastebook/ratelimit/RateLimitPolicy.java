@@ -11,7 +11,9 @@ public enum RateLimitPolicy {
     PROFILE_WRITE(10, Duration.ofMinutes(1)),
     CITY_SEARCH(120, Duration.ofMinutes(1)),
     RESTAURANT_WRITE(30, Duration.ofMinutes(1)),
-    RESTAURANT_SEARCH(120, Duration.ofMinutes(1));
+    RESTAURANT_SEARCH(120, Duration.ofMinutes(1)),
+    RESTAURANT_PUBLIC_SEARCH(120, Duration.ofMinutes(1)),
+    RESTAURANT_VIEW(120, Duration.ofMinutes(1));
 
     private final long capacity;
     private final Duration period;

@@ -95,7 +95,7 @@ Critério de aceite de cada tarefa, conferido pelo QA, além do `docs/padroes/se
 - comandos SQL, HTML e scripts enviados como texto são guardados ou buscados como texto, sem efeito;
 - textos e listas acima do limite dão 400, e corpo acima de 16 KB dá 413;
 - autor, datas, médias e contadores enviados no JSON não têm efeito;
-- caracteres de controle e bidirecionais são recusados.
+- caracteres de controle e bidirecionais são recusados, a partir da B4, também nos campos e buscas que já existem.
 
 ## Entregas no front
 

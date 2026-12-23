@@ -15,11 +15,9 @@ import br.com.tastebook.restaurantes.domain.RestaurantStatus;
 import br.com.tastebook.restaurantes.dto.CreateRestaurantRequest;
 import br.com.tastebook.restaurantes.dto.RestaurantResponse;
 import br.com.tastebook.restaurantes.dto.UpdateRestaurantRequest;
-import java.util.Map;
+import br.com.tastebook.restaurantes.internal.RestaurantReferences;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.exception.ConstraintViolationException;
@@ -41,12 +39,17 @@ class AdminRestaurantsService {
     private final CuisineRepository cuisineRepository;
     private final CityLookup cityLookup;
     private final RateLimiter rateLimiter;
+    private final RestaurantReferencesLoader referencesLoader;
 
     PageResponse<RestaurantResponse> search(
             UUID adminId, String query, RestaurantStatus status, int page, int size) {
         rateLimiter.acquire(RateLimitPolicy.RESTAURANT_SEARCH, adminId);
+        String term = Objects.requireNonNullElse(query, "");
+        if (!term.isEmpty() && SearchTerms.significantLength(term) == 0) {
+            throw new ApiException(ErrorType.BAD_REQUEST, "Digite pelo menos uma letra para buscar o restaurante");
+        }
         Page<Restaurant> restaurants = repository.search(
-                SearchTerms.escapeLike(Objects.requireNonNullElse(query, "").strip()),
+                SearchTerms.escapeLike(term.strip()),
                 status == null ? null : status.name(),
                 PageRequest.of(page, size));
         return toPage(restaurants);
@@ -105,14 +108,9 @@ class AdminRestaurantsService {
     }
 
     private PageResponse<RestaurantResponse> toPage(Page<Restaurant> restaurants) {
-        Map<Integer, CityInfo> cities = cityLookup.findAll(
-                restaurants.stream().map(Restaurant::getCityId).collect(Collectors.toSet()));
-        Map<Short, Cuisine> cuisines = cuisineRepository
-                .findCuisines(restaurants.stream().map(Restaurant::getCuisineId).collect(Collectors.toSet()))
-                .stream()
-                .collect(Collectors.toMap(Cuisine::getId, Function.identity()));
+        RestaurantReferences references = referencesLoader.load(restaurants.getContent());
         return PageResponse.from(restaurants, restaurant -> RestaurantResponse.from(
-                restaurant, cities.get(restaurant.getCityId()), cuisines.get(restaurant.getCuisineId())));
+                restaurant, references.cityOf(restaurant), references.cuisineOf(restaurant)));
     }
 
 }
