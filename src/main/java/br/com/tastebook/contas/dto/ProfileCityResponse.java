@@ -1,10 +1,10 @@
 package br.com.tastebook.contas.dto;
 
-import br.com.tastebook.contas.domain.City;
+import br.com.tastebook.localidades.CityInfo;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(description = "Município brasileiro pela tabela do IBGE")
-public record CityResponse(
+@Schema(name = "CityResponse", description = "Município brasileiro pela tabela do IBGE")
+public record ProfileCityResponse(
         @Schema(description = "Código IBGE do município", example = "1721000")
         int id,
 
@@ -14,8 +14,8 @@ public record CityResponse(
         @Schema(description = "Sigla da UF", example = "TO")
         String state) {
 
-    public static CityResponse from(City city) {
-        return city == null ? null : new CityResponse(city.getId(), city.getName(), city.getState());
+    public static ProfileCityResponse from(CityInfo city) {
+        return city == null ? null : new ProfileCityResponse(city.id(), city.name(), city.state());
     }
 
 }

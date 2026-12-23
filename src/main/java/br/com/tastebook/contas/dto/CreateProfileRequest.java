@@ -1,8 +1,8 @@
 package br.com.tastebook.contas.dto;
 
-import br.com.tastebook.contas.domain.City;
 import br.com.tastebook.contas.domain.Profile;
 import br.com.tastebook.contas.domain.ProfileInputs;
+import br.com.tastebook.localidades.CityInfo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -26,8 +26,8 @@ public record CreateProfileRequest(
         String displayName,
 
         @Schema(description = "Código IBGE da cidade (opcional), vindo de GET /api/cities", example = "1721000")
-        @Min(City.IBGE_CODE_MIN)
-        @Max(City.IBGE_CODE_MAX)
+        @Min(CityInfo.IBGE_CODE_MIN)
+        @Max(CityInfo.IBGE_CODE_MAX)
         Integer cityId,
 
         @Schema(description = "Cor do avatar, de 0 a 7; padrão 0", example = "3", minimum = "0", maximum = "7")

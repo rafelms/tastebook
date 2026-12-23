@@ -1,6 +1,6 @@
-package br.com.tastebook.contas;
+package br.com.tastebook.localidades;
 
-import br.com.tastebook.contas.domain.City;
+import br.com.tastebook.localidades.domain.City;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

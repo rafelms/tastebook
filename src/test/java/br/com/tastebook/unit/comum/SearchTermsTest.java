@@ -1,8 +1,8 @@
-package br.com.tastebook.unit.contas;
+package br.com.tastebook.unit.comum;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import br.com.tastebook.contas.domain.SearchTerms;
+import br.com.tastebook.comum.SearchTerms;
 import org.junit.jupiter.api.Test;
 
 class SearchTermsTest {

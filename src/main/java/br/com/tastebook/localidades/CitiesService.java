@@ -1,11 +1,10 @@
-package br.com.tastebook.contas;
+package br.com.tastebook.localidades;
 
-import br.com.tastebook.contas.domain.City;
-import br.com.tastebook.contas.domain.SearchTerms;
-import br.com.tastebook.contas.dto.CityResponse;
-import br.com.tastebook.contas.dto.PageResponse;
+import br.com.tastebook.comum.PageResponse;
+import br.com.tastebook.comum.SearchTerms;
 import br.com.tastebook.exception.ApiException;
 import br.com.tastebook.exception.ErrorType;
+import br.com.tastebook.localidades.dto.CityResponse;
 import br.com.tastebook.ratelimit.RateLimitPolicy;
 import br.com.tastebook.ratelimit.RateLimiter;
 import java.util.UUID;
@@ -33,11 +32,6 @@ class CitiesService {
         return PageResponse.from(
                 repository.search(SearchTerms.escapeLike(term), PageRequest.of(page, size)),
                 CityResponse::from);
-    }
-
-    City find(Integer id) {
-        return repository.findCity(id)
-                .orElseThrow(() -> new ApiException(ErrorType.BUSINESS_RULE, "Cidade não encontrada"));
     }
 
 }

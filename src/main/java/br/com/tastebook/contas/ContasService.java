@@ -8,6 +8,8 @@ import br.com.tastebook.contas.dto.UpdateProfileRequest;
 import br.com.tastebook.contas.dto.UsernameAvailabilityResponse;
 import br.com.tastebook.exception.ApiException;
 import br.com.tastebook.exception.ErrorType;
+import br.com.tastebook.localidades.CityInfo;
+import br.com.tastebook.localidades.CityLookup;
 import br.com.tastebook.ratelimit.RateLimitPolicy;
 import br.com.tastebook.ratelimit.RateLimiter;
 import java.util.Objects;
@@ -27,7 +29,7 @@ class ContasService {
 
     private final ContasRepository repository;
     private final RateLimiter rateLimiter;
-    private final CitiesService citiesService;
+    private final CityLookup cityLookup;
 
     ProfileResponse getMine(UUID userId) {
         return toResponse(findOwn(userId));
@@ -52,37 +54,48 @@ class ContasService {
         rateLimiter.acquire(RateLimitPolicy.PROFILE_WRITE, userId);
         ensureHasNoProfile(userId);
         ensureUsernameIsFree(request.username());
+        CityInfo city = findCity(request.cityId());
         Profile profile = repository.save(Profile.create(
                 userId,
                 request.username(),
                 request.displayName(),
-                request.cityId() == null ? null : citiesService.find(request.cityId()),
+                request.cityId(),
                 Objects.requireNonNullElse(request.avatarColor(), DEFAULT_AVATAR_COLOR)));
         log.info("Perfil criado: profileId={}", userId);
-        return toResponse(profile);
+        return toResponse(profile, city);
     }
 
     @Transactional
     ProfileResponse update(UUID userId, UpdateProfileRequest request) {
         rateLimiter.acquire(RateLimitPolicy.PROFILE_WRITE, userId);
         Profile profile = findOwn(userId);
-        applyChanges(profile, request);
+        CityInfo city = applyChanges(profile, request);
         log.info("Perfil atualizado: profileId={}", userId);
-        return toResponse(profile);
+        return toResponse(profile, city);
     }
 
-    private void applyChanges(Profile profile, UpdateProfileRequest request) {
+    private CityInfo applyChanges(Profile profile, UpdateProfileRequest request) {
         if (request.displayName() != null) {
             profile.changeDisplayName(request.displayName());
         }
-        if (request.removesCity()) {
-            profile.changeCity(null);
-        } else if (request.cityId() != null) {
-            profile.changeCity(citiesService.find(request.cityId()));
-        }
+        CityInfo city = applyCity(profile, request);
         if (request.avatarColor() != null) {
             profile.changeAvatarColor(request.avatarColor());
         }
+        return city;
+    }
+
+    private CityInfo applyCity(Profile profile, UpdateProfileRequest request) {
+        if (request.removesCity()) {
+            profile.changeCity(null);
+            return null;
+        }
+        if (request.cityId() == null) {
+            return findCity(profile.getCityId());
+        }
+        CityInfo city = cityLookup.require(request.cityId());
+        profile.changeCity(city.id());
+        return city;
     }
 
     private Profile findOwn(UUID userId) {
@@ -102,8 +115,16 @@ class ContasService {
         }
     }
 
+    private CityInfo findCity(Integer cityId) {
+        return cityId == null ? null : cityLookup.require(cityId);
+    }
+
     private ProfileResponse toResponse(Profile profile) {
-        return ProfileResponse.from(profile, repository.countFollows(profile.getId()));
+        return toResponse(profile, findCity(profile.getCityId()));
+    }
+
+    private ProfileResponse toResponse(Profile profile, CityInfo city) {
+        return ProfileResponse.from(profile, city, repository.countFollows(profile.getId()));
     }
 
 }
