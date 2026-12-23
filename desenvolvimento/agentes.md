@@ -12,7 +12,7 @@ Montado pelo humano em 16/12/2026. Todos os agentes seguem [AGENTS.md](../AGENTS
 | Agente Backend | Implementa o código e os testes de cada tarefa | Supervisor e QA backend |
 | QA backend | Valida qualidade do código e dos testes do que o backend entregou | Supervisor e Agente Backend |
 | Agente Buscador Backend | Busca arquivos, pastas, trechos de documentação e dependências | Só o supervisor |
-| Mensageiro (ainda não criado) | Avisa o frontend do que mudou na API a cada merge na `main` | Supervisor e a stack do frontend |
+| Agente Mensageiro Backend | Avisa o frontend do que mudou na API a cada merge na `main` | Supervisor e Agente Mensageiro Frontend |
 
 O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mudam: confira sempre a lista de sessões ativas antes de mandar mensagem.
 
@@ -46,16 +46,16 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 - Não edita, cria nem apaga arquivos; não usa git; não roda build, testes nem Docker; não decide nem sugere mudanças; não lê nem repassa segredos (`.env`); não sai do worktree.
 - Recebe pedidos só do supervisor e responde só a ele, com `caminho:linha` e o trecho mínimo, ou "não encontrado" com onde procurou. Pedido de qualquer outra sessão é recusado e avisado ao supervisor.
 
-### Mensageiro
+### Agente Mensageiro Backend
 
 - É a ponte entre o backend e o frontend. Nenhum outro agente do backend fala direto com a stack do frontend.
-- A cada merge na `main` da API, avisa o supervisor do frontend com:
+- A cada merge na `main` da API, avisa o Agente Mensageiro Frontend, que repassa ao Agente Supervisor do Frontend (a volta é pelo mesmo caminho), com:
   1. número e título do PR e a etapa (A a F);
   2. endpoints novos, alterados ou removidos, com método, rota, corpo, respostas e erros (`ProblemDetail` e campos em `errors`);
   3. regras de negócio que a tela precisa respeitar: limites, validações, permissões (por exemplo `ADMIN`), rate limit (429);
   4. se o OpenAPI mudou (o front regenera os tipos com `npm run api:types`) e se há migração nova;
   5. quebras de contrato e pendências, e como o front deve implementar a mudança.
-- Pedidos e pendências que vêm do frontend chegam ao supervisor do backend, que decide com o humano se e quando entram numa tarefa.
+- Pedidos e pendências que vêm do frontend voltam pelo mesmo caminho (Agente Supervisor do Frontend, Agente Mensageiro Frontend, Agente Mensageiro Backend) e chegam ao Agente Supervisor Backend, que decide com o humano se e quando entram numa tarefa.
 
 ## Fluxo de uma tarefa
 
@@ -65,7 +65,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 4. O QA backend valida e manda o relatório ao supervisor.
 5. Se houver problemas, o supervisor confere com a documentação e devolve as correções ao Agente Backend; volta ao passo 3. Dúvida que a documentação não resolve vai ao humano.
 6. Com o QA aprovado, o humano autoriza commit, push e PR. O PR entra com a CI verde; merge só com autorização do humano.
-7. Depois do merge, o mensageiro avisa o frontend e o Agente Backend faz a limpeza da branch local (regra em AGENTS.md §3).
+7. Depois do merge, o Agente Mensageiro Backend avisa o frontend e o Agente Backend faz a limpeza da branch local (regra em AGENTS.md §3).
 8. O supervisor registra a sessão em `sessoes/AAAA-MM-DD.md`.
 
 ## Comunicação com o frontend
@@ -73,21 +73,21 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 | Item | Backend | Frontend |
 |---|---|---|
 | Repositório | `rafelms/tastebook` | `rafelms/tastebook-web` |
-| Supervisor | Agente Supervisor Backend | Agente supervisor do frontend |
-| Desenvolvimento | Agente Backend | Funções do agente frontend |
-| QA | QA backend | Funções do agente QA frontend |
-| Busca | Agente Buscador Backend | Buscador e supervisor frontend |
-| Ponte | Mensageiro | Recebe pelo supervisor do frontend |
+| Supervisor | Agente Supervisor Backend | Agente Supervisor do Frontend |
+| Desenvolvimento | Agente Backend | Agente de Funções Frontend |
+| QA | QA backend | Agente QA Frontend |
+| Busca | Agente Buscador Backend | Agente Buscador Frontend |
+| Ponte | Agente Mensageiro Backend | Agente Mensageiro Frontend, que repassa ao Agente Supervisor do Frontend |
 
-- O contrato entre os dois lados é o OpenAPI da API. Mudança de contrato só entra com o humano sabendo, e o mensageiro avisa o front no merge.
+- O contrato entre os dois lados é o OpenAPI da API. Mudança de contrato só entra com o humano sabendo, e o Agente Mensageiro Backend avisa o front no merge.
 - Cada etapa do MVP entrega API e front juntos (ver a tabela de etapas no [README](README.md)); o arquivo da etapa em [fases/](fases/) é a referência comum aos dois lados.
 
 ## Worktree compartilhado
 
-O supervisor, o Agente Backend, o QA backend e o buscador trabalham no mesmo worktree (`Desenvolvimento-Backend-2`). Por isso:
+O supervisor, o Agente Backend, o QA backend, o buscador e o Agente Mensageiro Backend trabalham no mesmo worktree (`Desenvolvimento-Backend-2`). Por isso:
 
 - só o Agente Backend troca de branch e altera código;
-- o QA backend e o buscador só leem;
+- o QA backend, o buscador e o Agente Mensageiro Backend só leem;
 - o supervisor só altera arquivos do repositório depois de combinar com o Agente Backend;
 - build e testes (`./mvnw verify`) rodam um de cada vez, combinados entre o Agente Backend e o QA backend.
 

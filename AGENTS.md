@@ -103,8 +103,16 @@ Os testes são organizados em pastas por tipo e, dentro delas, por módulo: `uni
 
 O build exige JDK 21 e o Docker em execução (Testcontainers e Docker Compose).
 
+Windows:
+
 ```powershell
 $env:JAVA_HOME = "C:\Users\Rafael\.jdks\ms-21.0.10"; .\mvnw.cmd verify
+```
+
+Linux:
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./mvnw verify
 ```
 
 - `test` roda só os testes unitários e de arquitetura, sem Docker.
