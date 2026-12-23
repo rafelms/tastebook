@@ -21,7 +21,7 @@ Uma branch e um PR por tarefa, nesta ordem.
 | # | Tarefa | Entrega |
 |---|---|---|
 | B1 | `refactor`: cidades saem de `contas` | Módulo de negócio `localidades` e módulo técnico `comum`, sem mudar nenhum endpoint |
-| B2 | `feat(restaurantes)`: cadastro pela equipe | Criar, editar e ocultar restaurante (só `ADMIN`), lista de cozinhas, migração V9 |
+| B2 | `feat(restaurantes)`: cadastro pela equipe | Criar, editar, ocultar e listar restaurantes (só `ADMIN`), lista de cozinhas, campo `admin` em `GET /api/me`, migração V9 |
 | B3 | `feat(restaurantes)`: consulta | Busca por nome e bairro e página do restaurante com nota média e total de avaliações |
 | B4 | `feat(visitas)`: nova visita | Restaurante, estrelas, pratos com nota e comentário; prato repetido soma ao existente |
 | B5 | `feat(restaurantes)` e `feat(visitas)`: cardápio e "quem já foi" | Pratos com média e número de avaliações, avaliações de cada prato e visitas do restaurante |
@@ -43,7 +43,7 @@ Mover só as cidades criaria dependência circular: `contas` usa cidades, e a bu
 | Lista | Tipo |
 |---|---|
 | Feed, "quem já foi", avaliações de um prato | Cursor |
-| Busca de restaurantes, cardápio | Páginas numeradas |
+| Busca de restaurantes, lista da equipe, cozinhas, cardápio | Páginas numeradas |
 
 ## Limites por usuário
 
@@ -52,6 +52,24 @@ Mover só as cidades criaria dependência circular: `contas` usa cidades, e a bu
 | Publicar visita (RF-39) | 10 por hora |
 | Buscar restaurante | 120 por minuto |
 | Escritas da equipe em restaurantes | 30 por minuto |
+
+## Contrato da B2
+
+| Método e rota | Quem | O que faz |
+|---|---|---|
+| `GET /api/cuisines` | logado | Lista os tipos de cozinha |
+| `GET /api/admin/restaurants` | `ADMIN` | Lista e busca por nome e bairro (`q`) e por situação (`status`), incluindo os ocultos |
+| `POST /api/admin/restaurants` | `ADMIN` | Cadastra |
+| `PATCH /api/admin/restaurants/{id}` | `ADMIN` | Altera só os campos enviados; `status` oculta ou reativa |
+| `/api/me` | logado | A resposta do próprio perfil ganha `admin`; o perfil público não muda |
+
+- Restaurante com nome, endereço e cidade iguais a outro, sem diferenciar maiúsculas e acentos, é recusado com 409.
+- Cidade ou cozinha inexistente dá 422; quem não é `ADMIN` recebe 403.
+- A foto de capa fica para a etapa D.
+
+## Entregas no front
+
+Rotas e comportamento de cada tela são combinados entre o front e o humano. Já definido: tela de cadastro de restaurantes, visível só para `ADMIN` (B2).
 
 ## Critérios de pronto
 
@@ -70,3 +88,5 @@ Decididas em 23/12/2026:
 3. Paginação e limites das tabelas acima.
 4. Editar e apagar visita ficam para a etapa C.
 5. Sem eventos nem execução assíncrona nesta etapa.
+6. Contrato da B2, com a regra de restaurante repetido, a lista da equipe, a tela de cadastro no site e o campo `admin`.
+7. A V9 troca `city` e `state` por `city_id` de uma vez, sem a etapa intermediária de "primeiro adiciona, depois remove", porque nenhuma versão publicada da API usa a tabela `restaurants`.

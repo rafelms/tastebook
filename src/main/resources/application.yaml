@@ -5,6 +5,10 @@ spring:
     default: dev
   jpa:
     open-in-view: false
+  jackson:
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
   data:
     web:
       pageable:

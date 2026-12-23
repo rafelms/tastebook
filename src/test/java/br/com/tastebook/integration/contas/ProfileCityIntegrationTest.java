@@ -60,7 +60,7 @@ class ProfileCityIntegrationTest {
 
         expectPalmas(mockMvc.perform(get("/api/me").with(user(userId))));
 
-        assertThat(statistics.getPrepareStatementCount()).isEqualTo(3);
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(4);
     }
 
     @Test
@@ -71,7 +71,7 @@ class ProfileCityIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.city").doesNotExist());
 
-        assertThat(statistics.getPrepareStatementCount()).isEqualTo(2);
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(3);
     }
 
     @Test

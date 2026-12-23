@@ -29,7 +29,7 @@ class MigrationsIntegrationTest {
         List<String> versions = jdbc.queryForList(
                 "select version from flyway_schema_history where success order by installed_rank", String.class);
 
-        assertThat(versions).containsExactly("0", "1", "2", "3", "4", "5", "6", "7", "8");
+        assertThat(versions).containsExactly("0", "1", "2", "3", "4", "5", "6", "7", "8", "9");
     }
 
     @Test
@@ -59,6 +59,21 @@ class MigrationsIntegrationTest {
         createDish(restaurantId, "Lámen Tonkotsu");
 
         assertThatThrownBy(() -> createDish(restaurantId, "  lamen   tonkotsu "))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void restaurantWithSameNameAddressAndCityIsRejected() {
+        createRestaurant();
+
+        assertThatThrownBy(this::createRestaurant).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void restaurantAddressCannotBeBlank() {
+        UUID restaurantId = createRestaurant();
+
+        assertThatThrownBy(() -> jdbc.update("update restaurants set address = '  ' where id = ?", restaurantId))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
@@ -141,8 +156,8 @@ class MigrationsIntegrationTest {
 
     private UUID createRestaurant() {
         return jdbc.queryForObject("""
-                insert into restaurants (name, address, neighborhood, lat, lng, cuisine_id)
-                values ('Restaurante Teste', 'Quadra 104 Sul', 'Plano Diretor Sul', -10.18, -48.33, 7)
+                insert into restaurants (name, address, neighborhood, city_id, lat, lng, cuisine_id)
+                values ('Restaurante Teste', 'Quadra 104 Sul', 'Plano Diretor Sul', 1721000, -10.18, -48.33, 7)
                 returning id
                 """, UUID.class);
     }

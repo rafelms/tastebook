@@ -3,6 +3,7 @@ package br.com.tastebook.contas;
 import br.com.tastebook.comum.CurrentUser;
 import br.com.tastebook.contas.docs.ContasApi;
 import br.com.tastebook.contas.dto.CreateProfileRequest;
+import br.com.tastebook.contas.dto.MyProfileResponse;
 import br.com.tastebook.contas.dto.ProfileResponse;
 import br.com.tastebook.contas.dto.UpdateProfileRequest;
 import br.com.tastebook.contas.dto.UsernameAvailabilityResponse;
@@ -33,21 +34,21 @@ class ContasController implements ContasApi {
 
     @Override
     @GetMapping("/me")
-    public ProfileResponse getMine(@AuthenticationPrincipal Jwt jwt) {
+    public MyProfileResponse getMine(@AuthenticationPrincipal Jwt jwt) {
         return service.getMine(CurrentUser.id(jwt));
     }
 
     @Override
     @PostMapping("/me")
-    public ResponseEntity<ProfileResponse> create(
+    public ResponseEntity<MyProfileResponse> create(
             @AuthenticationPrincipal Jwt jwt, @RequestBody CreateProfileRequest request) {
-        ProfileResponse created = service.create(CurrentUser.id(jwt), request);
+        MyProfileResponse created = service.create(CurrentUser.id(jwt), request);
         return ResponseEntity.created(MY_PROFILE).body(created);
     }
 
     @Override
     @PatchMapping("/me")
-    public ProfileResponse update(@AuthenticationPrincipal Jwt jwt, @RequestBody UpdateProfileRequest request) {
+    public MyProfileResponse update(@AuthenticationPrincipal Jwt jwt, @RequestBody UpdateProfileRequest request) {
         return service.update(CurrentUser.id(jwt), request);
     }
 

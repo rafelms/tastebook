@@ -3,6 +3,7 @@ package br.com.tastebook.contas;
 import br.com.tastebook.contas.domain.Profile;
 import br.com.tastebook.contas.domain.ProfileInputs;
 import br.com.tastebook.contas.dto.CreateProfileRequest;
+import br.com.tastebook.contas.dto.MyProfileResponse;
 import br.com.tastebook.contas.dto.ProfileResponse;
 import br.com.tastebook.contas.dto.UpdateProfileRequest;
 import br.com.tastebook.contas.dto.UsernameAvailabilityResponse;
@@ -31,8 +32,9 @@ class ContasService {
     private final RateLimiter rateLimiter;
     private final CityLookup cityLookup;
 
-    ProfileResponse getMine(UUID userId) {
-        return toResponse(findOwn(userId));
+    MyProfileResponse getMine(UUID userId) {
+        Profile profile = findOwn(userId);
+        return toOwnResponse(profile, findCity(profile.getCityId()));
     }
 
     ProfileResponse getByUsername(String rawUsername) {
@@ -50,7 +52,7 @@ class ContasService {
     }
 
     @Transactional
-    ProfileResponse create(UUID userId, CreateProfileRequest request) {
+    MyProfileResponse create(UUID userId, CreateProfileRequest request) {
         rateLimiter.acquire(RateLimitPolicy.PROFILE_WRITE, userId);
         ensureHasNoProfile(userId);
         ensureUsernameIsFree(request.username());
@@ -62,16 +64,16 @@ class ContasService {
                 request.cityId(),
                 Objects.requireNonNullElse(request.avatarColor(), DEFAULT_AVATAR_COLOR)));
         log.info("Perfil criado: profileId={}", userId);
-        return toResponse(profile, city);
+        return toOwnResponse(profile, city);
     }
 
     @Transactional
-    ProfileResponse update(UUID userId, UpdateProfileRequest request) {
+    MyProfileResponse update(UUID userId, UpdateProfileRequest request) {
         rateLimiter.acquire(RateLimitPolicy.PROFILE_WRITE, userId);
         Profile profile = findOwn(userId);
         CityInfo city = applyChanges(profile, request);
         log.info("Perfil atualizado: profileId={}", userId);
-        return toResponse(profile, city);
+        return toOwnResponse(profile, city);
     }
 
     private CityInfo applyChanges(Profile profile, UpdateProfileRequest request) {
@@ -121,6 +123,10 @@ class ContasService {
 
     private ProfileResponse toResponse(Profile profile) {
         return toResponse(profile, findCity(profile.getCityId()));
+    }
+
+    private MyProfileResponse toOwnResponse(Profile profile, CityInfo city) {
+        return MyProfileResponse.from(toResponse(profile, city), repository.isAdmin(profile.getId()));
     }
 
     private ProfileResponse toResponse(Profile profile, CityInfo city) {

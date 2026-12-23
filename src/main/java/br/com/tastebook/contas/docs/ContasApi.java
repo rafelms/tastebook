@@ -1,6 +1,7 @@
 package br.com.tastebook.contas.docs;
 
 import br.com.tastebook.contas.dto.CreateProfileRequest;
+import br.com.tastebook.contas.dto.MyProfileResponse;
 import br.com.tastebook.contas.dto.ProfileResponse;
 import br.com.tastebook.contas.dto.UpdateProfileRequest;
 import br.com.tastebook.contas.dto.UsernameAvailabilityResponse;
@@ -34,7 +35,7 @@ public interface ContasApi {
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "Perfil ainda não cadastrado",
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
-    ProfileResponse getMine(@Parameter(hidden = true) Jwt jwt);
+    MyProfileResponse getMine(@Parameter(hidden = true) Jwt jwt);
 
     @Operation(
             summary = "Cadastrar meu perfil",
@@ -52,7 +53,7 @@ public interface ContasApi {
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "429", description = "Limite de escritas atingido",
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
-    ResponseEntity<ProfileResponse> create(@Parameter(hidden = true) Jwt jwt, @Valid CreateProfileRequest request);
+    ResponseEntity<MyProfileResponse> create(@Parameter(hidden = true) Jwt jwt, @Valid CreateProfileRequest request);
 
     @Operation(
             summary = "Editar meu perfil",
@@ -68,7 +69,7 @@ public interface ContasApi {
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "429", description = "Limite de escritas atingido",
             content = @Content(mediaType = PROBLEM_JSON, schema = @Schema(implementation = ProblemDetail.class)))
-    ProfileResponse update(@Parameter(hidden = true) Jwt jwt, @Valid UpdateProfileRequest request);
+    MyProfileResponse update(@Parameter(hidden = true) Jwt jwt, @Valid UpdateProfileRequest request);
 
     @Operation(
             summary = "Verificar se um @usuário está livre",

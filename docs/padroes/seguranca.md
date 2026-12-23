@@ -29,7 +29,7 @@ O repositório é público, então segurança é prioridade desde o primeiro com
 - **Origem do papel (decidido em 06/12/2026, ADR 0004):** o papel `ADMIN` fica numa tabela do nosso banco, não no token do Supabase. Qualquer JWT válido é `USER`. Nas rotas de equipe, a API consulta a tabela a cada requisição, então conceder ou retirar o papel vale na hora, sem esperar novo login.
 - Modelo: tabela `user_roles` (`profile_id` FK de `profiles` com cascade, `role` com check `ADMIN`, `granted_at`), criada na migração V2, separada de `profiles` para que o perfil continue só com dados públicos.
 - Conceder o papel `ADMIN` é feito só por SQL ou migração de dados, nunca por endpoint, no início.
-- Rota de equipe usa `@PreAuthorize(AdminGuard.IS_ADMIN)` (módulo `contas`). O `AdminGuard` lê o `sub` do JWT e consulta `user_roles`; sem a linha, a resposta é 403.
+- Rotas de equipe ficam em `/api/admin/**` e são barradas em dois pontos: no `SecurityConfig`, antes de ler corpo e parâmetros, e no controller, com `@PreAuthorize(AdminGuard.IS_ADMIN)` (módulo `contas`). O `AdminGuard` lê o `sub` do JWT e consulta `user_roles`; sem a linha, a resposta é 403 em `ProblemDetail`.
 - Rate limiting: `RateLimiter` (módulo `ratelimit`, Bucket4j em memória) com uma `RateLimitPolicy` por tipo de rota. Vale para uma instância da API; com mais de uma, os contadores passam para um armazenamento compartilhado.
 
 ### Rotas públicas hoje
