@@ -24,6 +24,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 - Leva ao humano toda inconsistência entre documentos, entre código e documentação, e toda decisão não prevista. Não corrige documentação nem código por conta própria.
 - Pede buscas ao Agente Buscador Backend quando precisa localizar algo sem gastar contexto.
 - Faz os commits, pushes e PRs do backend, só com autorização explícita do humano, a cada vez, no padrão de tipos do [AGENTS.md](../AGENTS.md) §3 e sem `Co-Authored-By` nem rodapé de IA.
+- Antes de abrir um PR, confere se a documentação que ele afeta está atualizada no mesmo PR.
 - Mantém o relatório da sessão em [sessoes/](sessoes/) e este arquivo atualizado.
 
 ### Agente Backend

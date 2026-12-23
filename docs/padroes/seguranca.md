@@ -50,11 +50,16 @@ Toda classe nova que recebe dados de fora (controller, DTO, entidade, upload) é
 - Controllers usam `@Valid` no corpo e `@Validated` na classe para validar parâmetros de rota e de consulta (incluindo `page` e `size`).
 - Entidades JPA repetem as restrições principais (`@Column(length = ...)`, `@NotNull`, `@Size`) e o banco tem `check` e `not null` equivalentes. A validação existe em três camadas: DTO, entidade e banco.
 - Nenhum texto sem limite de tamanho; nenhuma lista sem limite de itens.
+- Todo nome ou texto obrigatório usa `@VisibleText` (módulo `comum`), que recusa texto sem nenhum caractere visível.
+- Texto de usuário não aceita caracteres de controle nem os que invertem a ordem de leitura (bidirecionais); em comentários, a quebra de linha é permitida. A regra entra na tarefa B4 e passa a valer também para os campos que já existem.
+- Texto de usuário é guardado e devolvido como texto puro, em JSON. O front nunca o exibe como HTML.
+- Se um texto de usuário for enviado a um modelo de IA (hoje nenhum é), ele entra só como dado, separado das instruções, e a resposta do modelo não executa ações nem é tratada como confiável. Não se tenta barrar prompt injection com lista de frases proibidas.
 - Campos que o cliente não pode definir (autor, papel, contadores, datas) nunca vêm do DTO: o service preenche a partir do JWT e do servidor.
 
 ### SQL injection
 
 - Consultas só com parâmetros (`:nome` em `@Query`, `?` no `JdbcTemplate`). Nunca concatenar entrada do usuário em SQL, JPQL ou `order by`.
+- Termo de busca em `like` passa sempre por `SearchTerms.escapeLike`, que também cobre os caracteres que o `unaccent` transforma em curinga.
 - Ordenação e filtros dinâmicos aceitam apenas valores de uma lista fechada (enum), nunca o nome de coluna vindo do cliente.
 
 ### Abuso, DoS e DDoS
