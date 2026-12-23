@@ -10,7 +10,7 @@
 
 ## Estrutura de pastas
 
-Um pacote por módulo de negócio dentro de `br.com.tastebook` (contas, social, restaurantes, visitas, feed, ranking, moderacao). Dentro de cada módulo:
+Um pacote por módulo de negócio dentro de `br.com.tastebook` (contas, localidades, social, restaurantes, visitas, feed, ranking, moderacao). Dentro de cada módulo:
 
 ```text
 <modulo>/
@@ -23,7 +23,7 @@ Um pacote por módulo de negócio dentro de `br.com.tastebook` (contas, social, 
   internal/      classes que outros módulos não podem usar
 ```
 
-Pacotes transversais: os módulos técnicos `exception/` (tratamento de erros) e `ratelimit/` (limite de requisições), e as configurações (`SecurityConfig`, `OpenApiConfig`) na raiz. Um módulo só usa de outro o que está no pacote raiz desse módulo; subpacotes são internos. Dependência circular é proibida, e reação a algo de outro módulo é por evento. O `ModularityTest` garante essas regras. Regras completas em `AGENTS.md`, seção 4.
+Pacotes transversais: os módulos técnicos `exception/` (tratamento de erros), `ratelimit/` (limite de requisições) e `comum/` (usuário atual, resposta paginada e termos de busca), e as configurações (`SecurityConfig`, `OpenApiConfig`) na raiz. Um módulo só usa de outro o que está no pacote raiz desse módulo; subpacotes são internos. Dependência circular é proibida, e reação a algo de outro módulo é por evento. O `ModularityTest` garante essas regras. Regras completas em `AGENTS.md`, seção 4.
 
 ## Camadas
 

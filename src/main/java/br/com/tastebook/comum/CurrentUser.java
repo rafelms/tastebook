@@ -1,4 +1,4 @@
-package br.com.tastebook.contas;
+package br.com.tastebook.comum;
 
 import br.com.tastebook.exception.ApiException;
 import br.com.tastebook.exception.ErrorType;

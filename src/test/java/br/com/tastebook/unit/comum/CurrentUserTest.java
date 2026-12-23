@@ -1,9 +1,9 @@
-package br.com.tastebook.unit.contas;
+package br.com.tastebook.unit.comum;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import br.com.tastebook.contas.CurrentUser;
+import br.com.tastebook.comum.CurrentUser;
 import br.com.tastebook.exception.ApiException;
 import br.com.tastebook.exception.ErrorType;
 import java.util.UUID;

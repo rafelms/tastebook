@@ -1,8 +1,9 @@
-package br.com.tastebook.contas;
+package br.com.tastebook.localidades;
 
-import br.com.tastebook.contas.docs.CitiesApi;
-import br.com.tastebook.contas.dto.CityResponse;
-import br.com.tastebook.contas.dto.PageResponse;
+import br.com.tastebook.comum.CurrentUser;
+import br.com.tastebook.comum.PageResponse;
+import br.com.tastebook.localidades.docs.CitiesApi;
+import br.com.tastebook.localidades.dto.CityResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;

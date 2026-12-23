@@ -1,4 +1,4 @@
-package br.com.tastebook.contas.domain;
+package br.com.tastebook.comum;
 
 public final class SearchTerms {
 

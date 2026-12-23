@@ -1,5 +1,6 @@
 package br.com.tastebook.contas;
 
+import br.com.tastebook.comum.CurrentUser;
 import br.com.tastebook.contas.docs.ContasApi;
 import br.com.tastebook.contas.dto.CreateProfileRequest;
 import br.com.tastebook.contas.dto.ProfileResponse;

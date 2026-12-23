@@ -1,4 +1,4 @@
-package br.com.tastebook.contas.dto;
+package br.com.tastebook.comum;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;

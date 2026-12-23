@@ -1,5 +1,6 @@
 package br.com.tastebook.contas;
 
+import br.com.tastebook.comum.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;

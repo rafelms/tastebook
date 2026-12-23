@@ -80,7 +80,7 @@ sequenceDiagram
 
 ## Módulos do Spring
 
-Um pacote por módulo dentro de `br.com.tastebook`: contas, social, restaurantes, visitas, feed, ranking, moderação. Cada módulo tem controller, service, DTOs, domínio e repository. O teste `ModularityTest` verifica que um módulo não acessa o interior de outro.
+Um pacote por módulo dentro de `br.com.tastebook`: contas, localidades, social, restaurantes, visitas, feed, ranking, moderação. Cada módulo tem controller, service, DTOs, domínio e repository. O teste `ModularityTest` verifica que um módulo não acessa o interior de outro.
 
 ```mermaid
 flowchart TB
@@ -89,7 +89,8 @@ flowchart TB
     end
 
     subgraph negocio["Módulos de negócio"]
-        contas["contas<br/>perfil, cidades, AdminGuard, CurrentUser"]
+        contas["contas<br/>perfil, AdminGuard"]
+        localidades["localidades<br/>cidades do IBGE"]
         social["social"]
         restaurantes["restaurantes"]
         visitas["visitas"]
@@ -101,10 +102,17 @@ flowchart TB
     subgraph tecnicos["Módulos técnicos"]
         ratelimit["ratelimit<br/>RateLimiter, RateLimitPolicy"]
         exception["exception<br/>ApiException, ErrorType, GlobalExceptionHandler"]
+        comum["comum<br/>CurrentUser, PageResponse, SearchTerms"]
     end
 
+    contas --> localidades
     contas --> ratelimit
     contas --> exception
+    contas --> comum
+    localidades --> ratelimit
+    localidades --> exception
+    localidades --> comum
+    comum --> exception
     ratelimit --> exception
     raiz --> exception
 
@@ -120,6 +128,7 @@ Pacotes transversais já existentes:
 |---|---|
 | `exception` | `GlobalExceptionHandler`, `ApiException`, `ErrorType` |
 | `ratelimit` | `RateLimiter` e `RateLimitPolicy`: limite por usuário com Bucket4j em memória |
+| `comum` | `CurrentUser`, `PageResponse` e `SearchTerms`, usados por mais de um módulo |
 | raiz | Classe da aplicação, `SecurityConfig`, `OpenApiConfig` (Swagger, só no perfil `dev`) e `RequestBodyLimitFilter` (corpo até 16 KB) |
 
 ## Contrato

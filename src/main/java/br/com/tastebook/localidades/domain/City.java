@@ -1,4 +1,4 @@
-package br.com.tastebook.contas.domain;
+package br.com.tastebook.localidades.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,9 +15,6 @@ import org.hibernate.annotations.Immutable;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class City {
-
-    public static final int IBGE_CODE_MIN = 1_000_000;
-    public static final int IBGE_CODE_MAX = 9_999_999;
 
     @Id
     private Integer id;

@@ -1,7 +1,7 @@
-package br.com.tastebook.contas.docs;
+package br.com.tastebook.localidades.docs;
 
-import br.com.tastebook.contas.dto.CityResponse;
-import br.com.tastebook.contas.dto.PageResponse;
+import br.com.tastebook.comum.PageResponse;
+import br.com.tastebook.localidades.dto.CityResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;

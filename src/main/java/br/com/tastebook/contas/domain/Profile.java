@@ -1,11 +1,9 @@
 package br.com.tastebook.contas.domain;
 
+import br.com.tastebook.localidades.CityInfo;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -40,21 +38,22 @@ public class Profile {
     @Column(name = "display_name", nullable = false, length = DISPLAY_NAME_MAX)
     private String displayName;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "city_id")
-    private City city;
+    @Min(CityInfo.IBGE_CODE_MIN)
+    @Max(CityInfo.IBGE_CODE_MAX)
+    @Column(name = "city_id")
+    private Integer cityId;
 
     @Min(0)
     @Max(AVATAR_COLOR_MAX)
     @Column(name = "avatar_color", nullable = false)
     private short avatarColor;
 
-    public static Profile create(UUID id, String username, String displayName, City city, int avatarColor) {
+    public static Profile create(UUID id, String username, String displayName, Integer cityId, int avatarColor) {
         Profile profile = new Profile();
         profile.id = id;
         profile.username = username;
         profile.displayName = displayName;
-        profile.city = city;
+        profile.cityId = cityId;
         profile.avatarColor = (short) avatarColor;
         return profile;
     }
@@ -63,8 +62,8 @@ public class Profile {
         this.displayName = displayName;
     }
 
-    public void changeCity(City city) {
-        this.city = city;
+    public void changeCity(Integer cityId) {
+        this.cityId = cityId;
     }
 
     public void changeAvatarColor(int avatarColor) {
