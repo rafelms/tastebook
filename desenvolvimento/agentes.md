@@ -23,14 +23,15 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 - Recebe o relatório do QA backend, confere os problemas contra a documentação e repassa as correções ao Agente Backend.
 - Leva ao humano toda inconsistência entre documentos, entre código e documentação, e toda decisão não prevista. Não corrige documentação nem código por conta própria.
 - Pede buscas ao Agente Buscador Backend quando precisa localizar algo sem gastar contexto.
+- Faz os commits, pushes e PRs do backend, só com autorização explícita do humano, a cada vez, no padrão de tipos do [AGENTS.md](../AGENTS.md) §3 e sem `Co-Authored-By` nem rodapé de IA.
 - Mantém o relatório da sessão em [sessoes/](sessoes/) e este arquivo atualizado.
 
 ### Agente Backend
 
 - Implementa só o que o supervisor passou, seguindo [codigo.md](../docs/padroes/codigo.md), [testes.md](../docs/padroes/testes.md) e [seguranca.md](../docs/padroes/seguranca.md).
 - Todo código novo ou alterado vem com testes: unitários para funções simples, integração com Testcontainers para fluxos e endpoints sensíveis.
-- Cria uma branch por tarefa. Commit, push e PR só com autorização explícita do humano, a cada vez, sem `Co-Authored-By` nem rodapé de IA.
-- Ao terminar, manda o handoff ao QA backend: branch, o que mudou, endpoints (método, rota, corpo, respostas e erros), testes criados e pontos de atenção. O handoff pode ir assim que a branch estiver commitada, antes do PR.
+- Cria uma branch por tarefa. Não faz commit, push nem PR: quem faz é o Agente Supervisor Backend.
+- Ao terminar, manda o handoff ao QA backend: branch, o que mudou, endpoints (método, rota, corpo, respostas e erros), testes criados e pontos de atenção. O handoff vai assim que a implementação e os testes terminarem, antes do commit.
 - Dúvidas e decisões fora da documentação vão ao supervisor, nunca direto ao humano nem ao QA.
 
 ### QA backend
@@ -64,7 +65,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 3. O Agente Backend implementa com testes numa branch própria e manda o handoff ao QA backend.
 4. O QA backend valida e manda o relatório ao supervisor.
 5. Se houver problemas, o supervisor confere com a documentação e devolve as correções ao Agente Backend; volta ao passo 3. Dúvida que a documentação não resolve vai ao humano.
-6. Com o QA aprovado, o humano autoriza commit, push e PR. O PR entra com a CI verde; merge só com autorização do humano.
+6. Com o QA aprovado, o humano autoriza e o supervisor faz commit, push e PR. O PR entra com a CI verde; merge só com autorização do humano.
 7. Depois do merge, o Agente Mensageiro Backend avisa o frontend e o Agente Backend faz a limpeza da branch local (regra em AGENTS.md §3).
 8. O supervisor registra a sessão em `sessoes/AAAA-MM-DD.md`.
 
