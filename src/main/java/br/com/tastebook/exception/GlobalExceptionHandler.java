@@ -25,6 +25,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+    private static final int ERRORS_MAX = 20;
     private static final String DATA_EXCEPTION_CLASS = "22";
     private static final Set<String> INVALID_VALUE_STATES = Set.of("23502", "23514");
 
@@ -38,8 +39,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConstraintViolationException.class)
     public ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
         Map<String, String> errors = new LinkedHashMap<>();
-        ex.getConstraintViolations()
-                .forEach(violation -> errors.put(violation.getPropertyPath().toString(), violation.getMessage()));
+        ex.getConstraintViolations().forEach(violation ->
+                addError(errors, violation.getPropertyPath().toString(), violation.getMessage()));
         log.warn("Parâmetros inválidos: {}", errors);
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, ErrorType.BAD_REQUEST.getTitle(), "Parâmetros inválidos");
         problem.setProperty("errors", errors);
@@ -54,7 +55,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
-        log.warn("Violação de integridade no banco: {}", ex.getMostSpecificCause().getMessage());
+        log.warn("Violação de integridade no banco: type={} sqlState={} constraint={}",
+                ex.getMostSpecificCause().getClass().getSimpleName(), sqlState(ex), constraintName(ex));
         if (isInvalidData(ex)) {
             return problem(HttpStatus.BAD_REQUEST, ErrorType.BAD_REQUEST.getTitle(), "Dados inválidos");
         }
@@ -83,7 +85,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
-                .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+                .forEach(error -> addError(errors, error.getField(), error.getDefaultMessage()));
         log.warn("Corpo da requisição inválido: {}", errors);
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, ErrorType.BAD_REQUEST.getTitle(), "Campos inválidos");
         problem.setProperty("errors", errors);
@@ -93,7 +95,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(
             Exception ex, @Nullable Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
-        log.warn("Requisição recusada pelo Spring MVC: status={} message={}", statusCode.value(), ex.getMessage());
+        log.warn("Requisição recusada pelo Spring MVC: status={} type={}",
+                statusCode.value(), ex.getClass().getSimpleName());
         return super.handleExceptionInternal(ex, body, headers, statusCode, request);
     }
 
@@ -106,11 +109,29 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return null;
     }
 
+    private static void addError(Map<String, String> errors, String field, @Nullable String message) {
+        if (errors.size() < ERRORS_MAX) {
+            errors.putIfAbsent(field, message);
+        }
+    }
+
     private static boolean isInvalidData(DataIntegrityViolationException ex) {
-        return ex.getMostSpecificCause() instanceof SQLException cause
-                && cause.getSQLState() != null
-                && (cause.getSQLState().startsWith(DATA_EXCEPTION_CLASS)
-                        || INVALID_VALUE_STATES.contains(cause.getSQLState()));
+        String state = sqlState(ex);
+        return state != null
+                && (state.startsWith(DATA_EXCEPTION_CLASS) || INVALID_VALUE_STATES.contains(state));
+    }
+
+    private static @Nullable String sqlState(DataIntegrityViolationException ex) {
+        return ex.getMostSpecificCause() instanceof SQLException cause ? cause.getSQLState() : null;
+    }
+
+    private static @Nullable String constraintName(Throwable ex) {
+        for (Throwable current = ex; current != null; current = current.getCause()) {
+            if (current instanceof org.hibernate.exception.ConstraintViolationException violation) {
+                return violation.getConstraintName();
+            }
+        }
+        return null;
     }
 
     private ProblemDetail problem(HttpStatusCode status, String title, String detail) {

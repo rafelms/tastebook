@@ -1,5 +1,6 @@
 package br.com.tastebook.contas.domain;
 
+import br.com.tastebook.comum.PlainText;
 import java.util.Locale;
 
 public final class ProfileInputs {
@@ -10,7 +11,7 @@ public final class ProfileInputs {
     }
 
     public static String normalizeUsername(String raw) {
-        return raw == null ? null : raw.strip().toLowerCase(Locale.ROOT);
+        return raw == null ? null : PlainText.strip(raw).toLowerCase(Locale.ROOT);
     }
 
     public static boolean isValidUsername(String username) {
@@ -18,7 +19,7 @@ public final class ProfileInputs {
     }
 
     public static String strip(String raw) {
-        return raw == null ? null : raw.strip();
+        return PlainText.strip(raw);
     }
 
 }

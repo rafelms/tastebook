@@ -1,5 +1,6 @@
 package br.com.tastebook.contas.dto;
 
+import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.contas.domain.Profile;
 import br.com.tastebook.contas.domain.ProfileInputs;
@@ -15,6 +16,7 @@ public record UpdateProfileRequest(
                 maxLength = Profile.DISPLAY_NAME_MAX)
         @Size(min = 1, max = Profile.DISPLAY_NAME_MAX)
         @VisibleText
+        @SafeText
         String displayName,
 
         @Schema(description = "Código IBGE da nova cidade; 0 remove a cidade", example = "1721000")

@@ -3,12 +3,18 @@ spring:
     name: tastebook
   profiles:
     default: dev
+  datasource:
+    hikari:
+      data-source-properties:
+        logServerErrorDetail: false
   jpa:
     open-in-view: false
   jackson:
     datatype:
       enum:
         fail-on-numbers-for-enums: true
+    deserialization:
+      accept-float-as-int: false
   data:
     web:
       pageable:

@@ -1,6 +1,7 @@
 package br.com.tastebook.restaurantes.docs;
 
 import br.com.tastebook.comum.PageResponse;
+import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.restaurantes.dto.RestaurantDetailResponse;
 import br.com.tastebook.restaurantes.dto.RestaurantSummaryResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,7 +41,7 @@ public interface RestaurantsApi {
     PageResponse<RestaurantSummaryResponse> search(
             @Parameter(hidden = true) Jwt jwt,
             @Parameter(description = "Parte do nome ou do bairro", example = "sushi")
-            @NotBlank @Size(min = TERM_MIN, max = TERM_MAX) String q,
+            @NotBlank @Size(min = TERM_MIN, max = TERM_MAX) @SafeText String q,
             @Parameter(description = "Número da página, a partir de 0", example = "0")
             @Min(0) @Max(PAGE_MAX) int page,
             @Parameter(description = "Itens por página, até 50", example = "20")

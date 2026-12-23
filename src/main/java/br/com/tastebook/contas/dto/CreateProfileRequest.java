@@ -1,5 +1,6 @@
 package br.com.tastebook.contas.dto;
 
+import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.contas.domain.Profile;
 import br.com.tastebook.contas.domain.ProfileInputs;
@@ -24,6 +25,7 @@ public record CreateProfileRequest(
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
         @VisibleText
+        @SafeText
         @Size(max = Profile.DISPLAY_NAME_MAX)
         String displayName,
 

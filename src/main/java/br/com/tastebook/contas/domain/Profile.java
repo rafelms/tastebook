@@ -1,5 +1,6 @@
 package br.com.tastebook.contas.domain;
 
+import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.localidades.CityInfo;
 import jakarta.persistence.Column;
@@ -36,6 +37,7 @@ public class Profile {
 
     @NotBlank
     @VisibleText
+    @SafeText
     @Size(max = DISPLAY_NAME_MAX)
     @Column(name = "display_name", nullable = false, length = DISPLAY_NAME_MAX)
     private String displayName;

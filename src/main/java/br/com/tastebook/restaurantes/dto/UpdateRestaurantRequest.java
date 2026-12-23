@@ -1,5 +1,6 @@
 package br.com.tastebook.restaurantes.dto;
 
+import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.localidades.CityInfo;
 import br.com.tastebook.restaurantes.domain.Restaurant;
@@ -19,16 +20,19 @@ public record UpdateRestaurantRequest(
         @Schema(description = "Novo nome", minLength = 1, maxLength = Restaurant.NAME_MAX)
         @Size(min = 1, max = Restaurant.NAME_MAX)
         @VisibleText
+        @SafeText
         String name,
 
         @Schema(description = "Novo endereço", minLength = 1, maxLength = Restaurant.ADDRESS_MAX)
         @Size(min = 1, max = Restaurant.ADDRESS_MAX)
         @VisibleText
+        @SafeText
         String address,
 
         @Schema(description = "Novo bairro", minLength = 1, maxLength = Restaurant.NEIGHBORHOOD_MAX)
         @Size(min = 1, max = Restaurant.NEIGHBORHOOD_MAX)
         @VisibleText
+        @SafeText
         String neighborhood,
 
         @Schema(description = "Código IBGE da nova cidade", example = "1721000")

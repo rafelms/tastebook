@@ -2,12 +2,13 @@ package br.com.tastebook.restaurantes;
 
 import br.com.tastebook.comum.CurrentUser;
 import br.com.tastebook.comum.PageResponse;
+import br.com.tastebook.comum.PlainText;
 import br.com.tastebook.restaurantes.docs.RestaurantsApi;
 import br.com.tastebook.restaurantes.dto.RestaurantDetailResponse;
 import br.com.tastebook.restaurantes.dto.RestaurantSummaryResponse;
+import java.beans.PropertyEditorSupport;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
@@ -29,7 +30,12 @@ class RestaurantsController implements RestaurantsApi {
 
     @InitBinder("q")
     void stripSearchTerm(WebDataBinder binder) {
-        binder.registerCustomEditor(String.class, new StringTrimmerEditor(false));
+        binder.registerCustomEditor(String.class, new PropertyEditorSupport() {
+            @Override
+            public void setAsText(String text) {
+                setValue(PlainText.strip(text));
+            }
+        });
     }
 
     @Override
