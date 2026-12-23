@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import java.time.Instant;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -41,6 +42,9 @@ public class DishRating {
 
     @Column(nullable = false)
     private short position;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private Instant createdAt;
 
     public static DishRating create(UUID visitId, UUID dishId, Integer score, int position) {
         DishRating rating = new DishRating();
