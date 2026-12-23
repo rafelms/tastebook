@@ -47,8 +47,16 @@ docker build -t tastebook-api:local .
 
 Requisitos: JDK 21 e Docker Desktop em execução.
 
+Windows:
+
 ```powershell
 $env:JAVA_HOME = "C:\Users\Rafael\.jdks\ms-21.0.10"; .\mvnw.cmd spring-boot:run
+```
+
+Linux:
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./mvnw spring-boot:run
 ```
 
 Com a aplicação no perfil `dev`, a documentação da API fica em http://localhost:8080/swagger-ui.html.

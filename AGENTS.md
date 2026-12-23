@@ -31,6 +31,17 @@ Guia para qualquer agente de IA que trabalhe neste repositório. Leia este arqui
 
 - **Commit, push, PR e merge só com autorização explícita do humano**, a cada vez.
 - **Sem co-autoria de IA.** Não adicionar `Co-Authored-By` de agente nem rodapés do tipo "Generated with" em commits ou PRs.
+- **Commits e PRs tipificados.** A mensagem do commit e o título do PR seguem `tipo: descrição` ou `tipo(escopo): descrição`, em português, com o módulo ou assunto como escopo opcional. Exemplo: `feat(restaurantes): adiciona busca por cidade`. Quebra de contrato leva `!` antes dos dois-pontos. Tipos:
+  - `feat`: funcionalidade nova;
+  - `fix`: correção de bug;
+  - `hotfix`: correção urgente de algo já em produção;
+  - `docs`: só documentação;
+  - `refactor`: mudança interna sem alterar comportamento;
+  - `test`: só testes;
+  - `perf`: desempenho;
+  - `build`: build e dependências;
+  - `ci`: workflows de CI;
+  - `chore`: manutenção que não cabe nos outros tipos.
 - Não pedir review de PR a ninguém por enquanto.
 - Nada de `push --force` ou merge direto na `main`; tudo entra por PR com a CI verde.
 - **Limpeza de branches:** depois que o PR de um branch foi aprovado e mesclado, a `main` local é atualizada e o branch local é apagado. Use `git branch -d`; se o PR foi mesclado com squash, o Git recusa, e então só use `git branch -D` depois de conferir que `git diff main <branch>` não mostra diferença. Branches remotos não são apagados: a limpeza é só local, ao terminar a tarefa, e o GitHub fica com "Automatically delete head branches" desligado. Nunca apagar branch com trabalho não mesclado sem perguntar ao humano.
@@ -103,8 +114,16 @@ Os testes são organizados em pastas por tipo e, dentro delas, por módulo: `uni
 
 O build exige JDK 21 e o Docker em execução (Testcontainers e Docker Compose).
 
+Windows:
+
 ```powershell
 $env:JAVA_HOME = "C:\Users\Rafael\.jdks\ms-21.0.10"; .\mvnw.cmd verify
+```
+
+Linux:
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./mvnw verify
 ```
 
 - `test` roda só os testes unitários e de arquitetura, sem Docker.
