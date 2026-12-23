@@ -1,0 +1,55 @@
+package br.com.tastebook.restaurantes;
+
+import br.com.tastebook.exception.ApiException;
+import br.com.tastebook.exception.ErrorType;
+import br.com.tastebook.restaurantes.domain.RestaurantStatus;
+import br.com.tastebook.restaurantes.domain.UpsertedDish;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+@Component
+@RequiredArgsConstructor
+public class RestaurantCatalog {
+
+    private final RestaurantRepository restaurantRepository;
+    private final DishRepository dishRepository;
+
+    @Transactional(readOnly = true)
+    public RestaurantInfo requireActive(UUID restaurantId) {
+        return restaurantRepository.findByStatus(restaurantId, RestaurantStatus.active)
+                .map(restaurant -> new RestaurantInfo(
+                        restaurant.getId(), restaurant.getName(), restaurant.getNeighborhood()))
+                .orElseThrow(() -> new ApiException(ErrorType.BUSINESS_RULE, "Restaurante não encontrado"));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<DishInfo> findOrCreateDishes(UUID restaurantId, List<String> names, UUID addedBy) {
+        if (names.isEmpty()) {
+            return List.of();
+        }
+        String[] requested = names.toArray(String[]::new);
+        List<String> keys = dishRepository.nameKeys(requested);
+        ensureNoRepetition(keys);
+        Map<String, UpsertedDish> dishes = dishRepository.findOrCreate(restaurantId, requested, addedBy).stream()
+                .collect(Collectors.toMap(UpsertedDish::getNameKey, Function.identity()));
+        return keys.stream()
+                .map(dishes::get)
+                .map(dish -> new DishInfo(dish.getId(), dish.getName()))
+                .toList();
+    }
+
+    private void ensureNoRepetition(List<String> keys) {
+        if (new HashSet<>(keys).size() != keys.size()) {
+            throw new ApiException(ErrorType.BUSINESS_RULE, "O mesmo prato aparece mais de uma vez na visita");
+        }
+    }
+
+}

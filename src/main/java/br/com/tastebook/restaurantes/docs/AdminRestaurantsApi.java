@@ -1,6 +1,7 @@
 package br.com.tastebook.restaurantes.docs;
 
 import br.com.tastebook.comum.PageResponse;
+import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.restaurantes.domain.Restaurant;
 import br.com.tastebook.restaurantes.domain.RestaurantStatus;
 import br.com.tastebook.restaurantes.dto.CreateRestaurantRequest;
@@ -44,7 +45,7 @@ public interface AdminRestaurantsApi {
     PageResponse<RestaurantResponse> search(
             @Parameter(hidden = true) Jwt jwt,
             @Parameter(description = "Parte do nome ou do bairro", example = "sushi")
-            @Size(max = Restaurant.NAME_MAX) String q,
+            @Size(max = Restaurant.NAME_MAX) @SafeText String q,
             @Parameter(description = "Filtra pela situação") RestaurantStatus status,
             @Parameter(description = "Número da página, a partir de 0", example = "0")
             @Min(0) @Max(PAGE_MAX) int page,

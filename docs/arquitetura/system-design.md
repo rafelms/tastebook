@@ -93,7 +93,7 @@ flowchart TB
         localidades["localidades<br/>cidades do IBGE"]
         social["social"]
         restaurantes["restaurantes<br/>cadastro pela equipe, cozinhas"]
-        visitas["visitas"]
+        visitas["visitas<br/>publicação de visitas"]
         feed["feed"]
         ranking["ranking"]
         moderacao["moderacao"]
@@ -102,7 +102,7 @@ flowchart TB
     subgraph tecnicos["Módulos técnicos"]
         ratelimit["ratelimit<br/>RateLimiter, RateLimitPolicy"]
         exception["exception<br/>ApiException, ErrorType, GlobalExceptionHandler"]
-        comum["comum<br/>CurrentUser, PageResponse,<br/>SearchTerms, VisibleText"]
+        comum["comum<br/>CurrentUser, PageResponse,<br/>SearchTerms,<br/>PlainText, VisibleText, SafeText"]
     end
 
     contas --> localidades
@@ -114,6 +114,11 @@ flowchart TB
     restaurantes --> ratelimit
     restaurantes --> exception
     restaurantes --> comum
+    visitas --> contas
+    visitas --> restaurantes
+    visitas --> ratelimit
+    visitas --> exception
+    visitas --> comum
     localidades --> ratelimit
     localidades --> exception
     localidades --> comum
@@ -123,7 +128,7 @@ flowchart TB
     raiz --> contas
 
     classDef previsto stroke-dasharray: 5 5
-    class social,visitas,feed,ranking,moderacao previsto
+    class social,feed,ranking,moderacao previsto
 ```
 
 As setas mostram de quem cada módulo depende hoje. Os módulos tracejados ainda não existem: as dependências entre eles entram no diagrama quando forem criados, sempre sem ciclos (regras na seção 4 do `AGENTS.md`).
@@ -134,7 +139,7 @@ Pacotes transversais já existentes:
 |---|---|
 | `exception` | `GlobalExceptionHandler`, `ApiException`, `ErrorType` |
 | `ratelimit` | `RateLimiter` e `RateLimitPolicy`: limite por usuário com Bucket4j em memória |
-| `comum` | `CurrentUser`, `PageResponse`, `SearchTerms` e `VisibleText`, usados por mais de um módulo |
+| `comum` | `CurrentUser`, `PageResponse`, `SearchTerms`, `PlainText`, `VisibleText` e `SafeText`, usados por mais de um módulo |
 | raiz | Classe da aplicação, `SecurityConfig`, `OpenApiConfig` (Swagger, só no perfil `dev`) e `RequestBodyLimitFilter` (corpo até 16 KB) |
 
 ## Contrato

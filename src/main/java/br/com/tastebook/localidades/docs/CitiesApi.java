@@ -1,6 +1,7 @@
 package br.com.tastebook.localidades.docs;
 
 import br.com.tastebook.comum.PageResponse;
+import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.localidades.dto.CityResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,7 +38,7 @@ public interface CitiesApi {
     PageResponse<CityResponse> search(
             @Parameter(hidden = true) Jwt jwt,
             @Parameter(description = "Parte do nome da cidade", example = "palmas")
-            @NotBlank @Size(max = QUERY_MAX) String q,
+            @NotBlank @Size(max = QUERY_MAX) @SafeText String q,
             @Parameter(description = "Número da página, a partir de 0", example = "0")
             @Min(0) @Max(PAGE_MAX) int page,
             @Parameter(description = "Itens por página, até 50", example = "20")

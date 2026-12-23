@@ -1,5 +1,6 @@
 package br.com.tastebook.restaurantes.domain;
 
+import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.localidades.CityInfo;
 import jakarta.persistence.Column;
@@ -49,18 +50,21 @@ public class Restaurant {
 
     @NotBlank
     @VisibleText
+    @SafeText
     @Size(max = NAME_MAX)
     @Column(nullable = false)
     private String name;
 
     @NotBlank
     @VisibleText
+    @SafeText
     @Size(max = ADDRESS_MAX)
     @Column(nullable = false)
     private String address;
 
     @NotBlank
     @VisibleText
+    @SafeText
     @Size(max = NEIGHBORHOOD_MAX)
     @Column(nullable = false)
     private String neighborhood;

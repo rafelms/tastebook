@@ -185,7 +185,7 @@ erDiagram
 - Paginação por cursor (`created_at`, `id`) no feed e em listas que crescem sem limite; nunca `offset` nessas listas.
 - Detalhes de vários itens em lote (`where visit_id = any(:ids)`), nunca uma consulta por item.
 - Filtrar as views pela coluna da própria view, para o índice ser usado.
-- O "encontra ou cria" do prato é um `insert ... on conflict (restaurant_id, name_key) do update ... returning id`.
+- O "encontra ou cria" do prato é um `insert ... on conflict (restaurant_id, name_key) do update ... returning id`, um só para todos os pratos da visita, na ordem de `name_key`, para visitas simultâneas não travarem uma à outra. O prato que já existe mantém o nome e o `added_by`. Antes disso, a API limpa o nome: separadores de espaço Unicode viram um espaço comum, espaços seguidos viram um só, as pontas saem e os caracteres invisíveis de formatação previstos e os seletores de variação são removidos, menos os que fazem parte de um emoji.
 - Restaurante repetido é o de mesmo nome, endereço e cidade, comparados por `normaliza()` (sem diferenciar maiúsculas, acentos e espaços repetidos). O service verifica antes de gravar e o índice único `restaurants_nome_endereco_cidade_uq` cobre gravações simultâneas; nos dois casos a resposta é 409.
 - Nota do prato em décimos inteiros: 95 vira "9,5" só na tela.
 

@@ -1,5 +1,6 @@
 package br.com.tastebook.restaurantes.dto;
 
+import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.localidades.CityInfo;
 import br.com.tastebook.restaurantes.domain.Restaurant;
@@ -21,6 +22,7 @@ public record CreateRestaurantRequest(
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
         @VisibleText
+        @SafeText
         @Size(max = Restaurant.NAME_MAX)
         String name,
 
@@ -28,6 +30,7 @@ public record CreateRestaurantRequest(
                 maxLength = Restaurant.ADDRESS_MAX, requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
         @VisibleText
+        @SafeText
         @Size(max = Restaurant.ADDRESS_MAX)
         String address,
 
@@ -35,6 +38,7 @@ public record CreateRestaurantRequest(
                 requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank
         @VisibleText
+        @SafeText
         @Size(max = Restaurant.NEIGHBORHOOD_MAX)
         String neighborhood,
 

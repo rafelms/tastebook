@@ -51,9 +51,13 @@ Toda classe nova que recebe dados de fora (controller, DTO, entidade, upload) é
 - Entidades JPA repetem as restrições principais (`@Column(length = ...)`, `@NotNull`, `@Size`) e o banco tem `check` e `not null` equivalentes. A validação existe em três camadas: DTO, entidade e banco.
 - Nenhum texto sem limite de tamanho; nenhuma lista sem limite de itens.
 - Todo nome ou texto obrigatório usa `@VisibleText` (módulo `comum`), que recusa texto sem nenhum caractere visível.
-- Texto de usuário não aceita caracteres de controle nem os que invertem a ordem de leitura (bidirecionais); em comentários, a quebra de linha é permitida. A regra entra na tarefa B4 e passa a valer também para os campos e os parâmetros de busca que já existem.
+- Texto de usuário não aceita caracteres de controle nem os que invertem a ordem de leitura (bidirecionais); em comentários, a quebra de linha é permitida. Todo campo de texto e parâmetro de busca usa `@SafeText` (módulo `comum`), que também recusa quebras de linha especiais e surrogate solto.
 - Texto de usuário é guardado e devolvido como texto puro, em JSON. O front nunca o exibe como HTML.
 - Se um texto de usuário for enviado a um modelo de IA (hoje nenhum é), ele entra só como dado, separado das instruções, e a resposta do modelo não executa ações nem é tratada como confiável. Não se tenta barrar prompt injection com lista de frases proibidas.
+- Número com casa decimal em campo inteiro é recusado com 400, em vez de truncado.
+- Lista acima do limite é recusada antes de validar item por item, e o mapa `errors` traz no máximo 20 entradas, na resposta e no log.
+- O log não traz valor enviado pela pessoa: erros de banco registram tipo, SQLState e constraint, e o driver roda com `logServerErrorDetail=false`. Não ligar `hibernate.jdbc.batch_size` global: quando um lote falha, o insert inteiro vai para o log.
+- Exceção provisória: os erros 500 registram a exceção completa enquanto o projeto está em desenvolvimento. Revisar antes de abrir ao público.
 - Campos que o cliente não pode definir (autor, papel, contadores, datas) nunca vêm do DTO: o service preenche a partir do JWT e do servidor.
 
 ### SQL injection
