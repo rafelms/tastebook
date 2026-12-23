@@ -26,7 +26,7 @@ class CitiesService {
     PageResponse<CityResponse> search(UUID userId, String query, int page, int size) {
         rateLimiter.acquire(RateLimitPolicy.CITY_SEARCH, userId);
         String term = query.strip();
-        if (term.length() < MIN_TERM_LENGTH) {
+        if (SearchTerms.significantLength(term) < MIN_TERM_LENGTH) {
             throw new ApiException(ErrorType.BAD_REQUEST, "Digite pelo menos 2 letras para buscar a cidade");
         }
         return PageResponse.from(

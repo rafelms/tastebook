@@ -48,7 +48,8 @@ class ApiDocsIntegrationTest {
         assertThat(JsonPath.<List<String>>read(docs, "$..operationId"))
                 .containsExactlyInAnyOrder(
                         "getMine", "create", "update", "checkUsernameAvailability", "getByUsername", "search",
-                        "searchAdminRestaurants", "createRestaurant", "updateRestaurant", "listCuisines")
+                        "searchAdminRestaurants", "createRestaurant", "updateRestaurant", "listCuisines",
+                        "searchRestaurants", "getRestaurant")
                 .noneMatch(id -> id.matches(".*_\\d+"));
         assertThat(JsonPath.<String>read(docs, "$.paths['/api/cities'].get.operationId")).isEqualTo("search");
         assertThat(JsonPath.<String>read(docs, "$.paths['/api/me'].get.operationId")).isEqualTo("getMine");

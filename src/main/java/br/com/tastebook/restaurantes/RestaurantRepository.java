@@ -1,6 +1,10 @@
 package br.com.tastebook.restaurantes;
 
 import br.com.tastebook.restaurantes.domain.Restaurant;
+import br.com.tastebook.restaurantes.domain.RestaurantStats;
+import br.com.tastebook.restaurantes.domain.RestaurantStatus;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -13,6 +17,33 @@ interface RestaurantRepository extends JpaRepository<Restaurant, UUID> {
 
     @Query("select r from Restaurant r where r.id = :id")
     Optional<Restaurant> findRestaurant(@Param("id") UUID id);
+
+    @Query("select r from Restaurant r where r.id = :id and r.status = :status")
+    Optional<Restaurant> findByStatus(@Param("id") UUID id, @Param("status") RestaurantStatus status);
+
+    @Query(value = """
+            select * from public.restaurants
+            where status = 'active'
+              and public.normaliza(name || ' ' || neighborhood)
+                    like '%' || public.normaliza(:term) || '%' escape '\\'
+            order by public.normaliza(name) like public.normaliza(:term) || '%' escape '\\' desc,
+                     public.normaliza(name), id
+            """,
+            countQuery = """
+            select count(*) from public.restaurants
+            where status = 'active'
+              and public.normaliza(name || ' ' || neighborhood)
+                    like '%' || public.normaliza(:term) || '%' escape '\\'
+            """,
+            nativeQuery = true)
+    Page<Restaurant> searchActive(@Param("term") String escapedTerm, Pageable pageable);
+
+    @Query(value = """
+            select restaurant_id as "restaurantId", rating_count as "ratingCount", rating as "rating"
+            from public.restaurant_stats
+            where restaurant_id in (:ids)
+            """, nativeQuery = true)
+    List<RestaurantStats> findStats(@Param("ids") Collection<UUID> ids);
 
     @Query(value = """
             select * from public.restaurants

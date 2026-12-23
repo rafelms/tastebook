@@ -31,6 +31,18 @@ class SearchEscapeIntegrationTest {
         });
     }
 
+    @Test
+    void charactersTheDatabaseRemovesDoNotCountInTheSearchTerm() {
+        List<String> removed = jdbc.queryForList("""
+                select chr(code) from generate_series(1, 1114111) as code
+                where code not between 55296 and 57343
+                  and btrim(public.normaliza(chr(code))) = ''
+                """, String.class);
+
+        assertThat(removed).isNotEmpty()
+                .allSatisfy(character -> assertThat(SearchTerms.significantLength(character)).isZero());
+    }
+
     private Boolean matches(String text, String escapedTerm) {
         return jdbc.queryForObject(
                 "select public.normaliza(?) like '%' || public.normaliza(?) || '%' escape '\\'",
