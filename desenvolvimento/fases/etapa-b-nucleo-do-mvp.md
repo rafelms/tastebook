@@ -77,13 +77,15 @@ Todas as rotas exigem login.
 | B3 | `GET /api/restaurants` | Busca por nome e bairro |
 | B3 | `GET /api/restaurants/{id}` | Página do restaurante, com nota média e total de avaliações |
 | B4 | `POST /api/visits` | Publica a visita |
-| B5 | `GET /api/restaurants/{id}/dishes` | Cardápio, da maior nota para a menor |
+| B5 | `GET /api/restaurants/{id}/dishes` | Cardápio, da maior nota para a menor; com `q`, sugere os pratos que já existem enquanto a pessoa digita |
 | B5 | `GET /api/dishes/{id}/ratings` | Avaliações de um prato |
 | B5 | `GET /api/restaurants/{id}/visits` | "Quem já foi" |
 | B6 | `GET /api/feed` | Feed "Todos", do mais recente para o mais antigo |
 
 - Visita: estrelas de 1 a 5, obrigatórias; comentário de até 2.000 caracteres, e vazio vira "Visita registrada.".
 - De 0 a 20 pratos por visita, nome de até 80 caracteres, sem repetir o mesmo prato; a nota é opcional.
+- Na nova visita, a pessoa escolhe um prato que o restaurante já tem, pela sugestão, ou cadastra um novo. A lista de pratos não é fechada.
+- O nome do prato é limpo antes de gravar: espaços especiais viram espaço comum e caracteres invisíveis são removidos, sem quebrar emojis.
 - Notas de prato e médias em décimos inteiros em toda a API: 95 significa 9,5.
 - Restaurante oculto não aparece na busca nem no feed, não abre a página e não recebe visita.
 - Só publica quem já completou o perfil.
