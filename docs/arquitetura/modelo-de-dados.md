@@ -185,10 +185,30 @@ erDiagram
 - Paginação por cursor (`created_at`, `id`) no feed e em listas que crescem sem limite; nunca `offset` nessas listas.
 - Detalhes de vários itens em lote (`where visit_id = any(:ids)`), nunca uma consulta por item.
 - A consulta por cursor usa `created_at <= :c and (created_at < :c or id < :id)`, para o índice por `created_at` ser usado.
+- Um módulo não lê a tabela de outro por SQL. A única exceção é a consulta do feed (ver "Pontos críticos para mudanças"); qualquer outra precisa de aprovação do humano.
 - Filtrar as views pela coluna da própria view, para o índice ser usado.
-- O "encontra ou cria" do prato é um `insert ... on conflict (restaurant_id, name_key) do update ... returning id`, um só para todos os pratos da visita, na ordem de `name_key`, para visitas simultâneas não travarem uma à outra. O prato que já existe mantém o nome e o `added_by`. Antes disso, a API limpa o nome: separadores de espaço Unicode viram um espaço comum, espaços seguidos viram um só, as pontas saem e os caracteres invisíveis de formatação previstos e os seletores de variação são removidos, menos os que fazem parte de um emoji.
+- O "encontra ou cria" do prato é um `insert ... on conflict (restaurant_id, name_key) do update ... returning id`, um só para todos os pratos da visita, na ordem de `name_key`, para visitas simultâneas não travarem uma à outra. O prato que já existe mantém o nome e o `added_by`. Antes disso, a API limpa o nome: separadores de espaço Unicode viram um espaço comum, espaços seguidos viram um só, as pontas saem e os caracteres invisíveis de formatação previstos e os seletores de variação são removidos, menos os que fazem parte de um emoji. O `q` do cardápio do restaurante passa pela mesma limpeza.
 - Restaurante repetido é o de mesmo nome, endereço e cidade, comparados por `normaliza()` (sem diferenciar maiúsculas, acentos e espaços repetidos). O service verifica antes de gravar e o índice único `restaurants_nome_endereco_cidade_uq` cobre gravações simultâneas; nos dois casos a resposta é 409.
 - Nota do prato em décimos inteiros: 95 vira "9,5" só na tela.
+
+## Pontos críticos para mudanças
+
+Consulte esta seção ao planejar qualquer mudança nas tabelas ou nos módulos citados.
+
+### Consulta do feed lê a situação do restaurante
+
+- **Onde:** `VisitRepository.findVisibleBefore`, no módulo `visitas`, usada por `GET /api/feed`.
+- **O que faz:** lê `restaurants.status` direto por SQL, num `exists`, e só traz visitas de restaurante com `status = 'active'`.
+- **Por que existe:** filtrar depois da consulta deixaria páginas incompletas ou vazias no meio do feed. Exceção à separação dos módulos aprovada pelo humano em 23/12/2026.
+- **Por que é crítica:** o `ModularityTest` e o compilador não enxergam SQL. Uma mudança em `restaurantes` pode quebrar o feed, ou mudar o que ele mostra, sem que o build do módulo acuse.
+- **Rever a consulta antes de:**
+  - renomear, mover ou trocar o tipo de `restaurants.status` ou `restaurants.id`;
+  - criar uma situação nova, como "fechado": com o filtro atual, as visitas desse restaurante sumiriam do feed;
+  - mudar o significado de `active` ou `hidden`;
+  - separar `restaurantes` em outro banco ou serviço;
+  - mudar a ordem ou a paginação do feed.
+- **Ajustar junto:** `RestaurantCatalog.findAllActive`, que monta os restaurantes de cada página com o mesmo critério. Se os dois divergirem, a página volta a vir incompleta.
+- **Como conferir:** `FeedIntegrationTest`, no caso `hiddenRestaurantsNeverShortenAPageAndComeBackWhenReactivated`, e o plano de execução com volume.
 
 ## Migrações
 

@@ -21,6 +21,9 @@ interface RestaurantRepository extends JpaRepository<Restaurant, UUID> {
     @Query("select r from Restaurant r where r.id = :id and r.status = :status")
     Optional<Restaurant> findByStatus(@Param("id") UUID id, @Param("status") RestaurantStatus status);
 
+    @Query("select r from Restaurant r where r.id in :ids and r.status = :status")
+    List<Restaurant> findAllByStatus(@Param("ids") Collection<UUID> ids, @Param("status") RestaurantStatus status);
+
     @Query(value = """
             select * from public.restaurants
             where status = 'active'

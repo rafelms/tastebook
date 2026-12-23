@@ -1,8 +1,8 @@
-package br.com.tastebook.unit.visitas;
+package br.com.tastebook.unit.restaurantes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import br.com.tastebook.visitas.internal.DishNames;
+import br.com.tastebook.restaurantes.DishNames;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

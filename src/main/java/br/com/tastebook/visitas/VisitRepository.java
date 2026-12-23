@@ -23,4 +23,15 @@ interface VisitRepository extends JpaRepository<Visit, UUID> {
             @Param("id") UUID id,
             Limit limit);
 
+    @Query(value = """
+            select * from public.visits v
+            where v.created_at <= :createdAt and (v.created_at < :createdAt or v.id < :id)
+              and exists (select 1 from public.restaurants r
+                          where r.id = v.restaurant_id and r.status = 'active')
+            order by v.created_at desc, v.id desc
+            limit :max
+            """, nativeQuery = true)
+    List<Visit> findVisibleBefore(
+            @Param("createdAt") Instant createdAt, @Param("id") UUID id, @Param("max") int max);
+
 }

@@ -94,7 +94,7 @@ flowchart TB
         social["social"]
         restaurantes["restaurantes<br/>cadastro pela equipe, cozinhas, cardápio"]
         visitas["visitas<br/>publicação e leitura de visitas"]
-        feed["feed"]
+        feed["feed<br/>visitas de todos"]
         ranking["ranking"]
         moderacao["moderacao"]
     end
@@ -116,6 +116,11 @@ flowchart TB
     restaurantes --> comum
     visitas --> contas
     visitas --> restaurantes
+    feed --> visitas
+    feed --> contas
+    feed --> restaurantes
+    feed --> ratelimit
+    feed --> comum
     visitas --> ratelimit
     visitas --> exception
     visitas --> comum
@@ -128,7 +133,7 @@ flowchart TB
     raiz --> contas
 
     classDef previsto stroke-dasharray: 5 5
-    class social,feed,ranking,moderacao previsto
+    class social,ranking,moderacao previsto
 ```
 
 As setas mostram de quem cada módulo depende hoje. Os módulos tracejados ainda não existem: as dependências entre eles entram no diagrama quando forem criados, sempre sem ciclos (regras na seção 4 do `AGENTS.md`).

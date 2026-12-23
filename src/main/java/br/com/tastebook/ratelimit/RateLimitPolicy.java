@@ -17,7 +17,8 @@ public enum RateLimitPolicy {
     VISIT_PUBLISH(10, Duration.ofHours(1)),
     DISH_LIST(120, Duration.ofMinutes(1)),
     DISH_RATINGS_LIST(120, Duration.ofMinutes(1)),
-    RESTAURANT_VISITS_LIST(120, Duration.ofMinutes(1));
+    RESTAURANT_VISITS_LIST(120, Duration.ofMinutes(1)),
+    FEED_LIST(120, Duration.ofMinutes(1));
 
     private final long capacity;
     private final Duration period;

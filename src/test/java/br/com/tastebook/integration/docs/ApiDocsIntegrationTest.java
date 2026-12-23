@@ -50,7 +50,7 @@ class ApiDocsIntegrationTest {
                         "getMine", "create", "update", "checkUsernameAvailability", "getByUsername", "search",
                         "searchAdminRestaurants", "createRestaurant", "updateRestaurant", "listCuisines",
                         "searchRestaurants", "getRestaurant", "createVisit",
-                        "listRestaurantDishes", "listDishRatings", "listRestaurantVisits")
+                        "listRestaurantDishes", "listDishRatings", "listRestaurantVisits", "listFeed")
                 .noneMatch(id -> id.matches(".*_\\d+"));
         assertThat(JsonPath.<String>read(docs, "$.paths['/api/cities'].get.operationId")).isEqualTo("search");
         assertThat(JsonPath.<String>read(docs, "$.paths['/api/me'].get.operationId")).isEqualTo("getMine");
