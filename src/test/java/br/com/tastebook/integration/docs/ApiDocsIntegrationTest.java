@@ -1,10 +1,13 @@
 package br.com.tastebook.integration.docs;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.tastebook.support.IntegrationTest;
+import com.jayway.jsonpath.JsonPath;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -28,7 +31,29 @@ class ApiDocsIntegrationTest {
                 .andExpect(jsonPath("$.paths['/api/me'].get.tags[0]").value("Contas"))
                 .andExpect(jsonPath("$.paths['/api/me'].post.responses['409']").exists())
                 .andExpect(jsonPath("$.paths['/api/profiles/{username}'].get.summary").value("Perfil público"))
+                .andExpect(jsonPath("$.paths['/api/cuisines'].get.tags[0]").value("Cozinhas"))
+                .andExpect(jsonPath("$.paths['/api/admin/restaurants'].get.responses['429']").exists())
+                .andExpect(jsonPath("$.paths['/api/admin/restaurants'].post.responses['409']").exists())
+                .andExpect(jsonPath("$.paths['/api/admin/restaurants/{id}'].patch.responses['404']").exists())
+                .andExpect(jsonPath("$.components.schemas.MyProfileResponse.properties.admin").exists())
+                .andExpect(jsonPath("$.components.schemas.ProfileResponse.properties.admin").doesNotExist())
                 .andExpect(jsonPath("$.components.securitySchemes.supabaseJwt.scheme").value("bearer"));
+    }
+
+    @Test
+    void operationIdsAreStableAndWithoutNumericSuffix() throws Exception {
+        String docs = mockMvc.perform(get("/v3/api-docs"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(JsonPath.<List<String>>read(docs, "$..operationId"))
+                .containsExactlyInAnyOrder(
+                        "getMine", "create", "update", "checkUsernameAvailability", "getByUsername", "search",
+                        "searchAdminRestaurants", "createRestaurant", "updateRestaurant", "listCuisines")
+                .noneMatch(id -> id.matches(".*_\\d+"));
+        assertThat(JsonPath.<String>read(docs, "$.paths['/api/cities'].get.operationId")).isEqualTo("search");
+        assertThat(JsonPath.<String>read(docs, "$.paths['/api/me'].get.operationId")).isEqualTo("getMine");
+        assertThat(JsonPath.<String>read(docs, "$.paths['/api/me'].post.operationId")).isEqualTo("create");
+        assertThat(JsonPath.<String>read(docs, "$.paths['/api/me'].patch.operationId")).isEqualTo("update");
     }
 
     @Test

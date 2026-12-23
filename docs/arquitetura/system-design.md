@@ -92,7 +92,7 @@ flowchart TB
         contas["contas<br/>perfil, AdminGuard"]
         localidades["localidades<br/>cidades do IBGE"]
         social["social"]
-        restaurantes["restaurantes"]
+        restaurantes["restaurantes<br/>cadastro pela equipe, cozinhas"]
         visitas["visitas"]
         feed["feed"]
         ranking["ranking"]
@@ -109,15 +109,21 @@ flowchart TB
     contas --> ratelimit
     contas --> exception
     contas --> comum
+    restaurantes --> contas
+    restaurantes --> localidades
+    restaurantes --> ratelimit
+    restaurantes --> exception
+    restaurantes --> comum
     localidades --> ratelimit
     localidades --> exception
     localidades --> comum
     comum --> exception
     ratelimit --> exception
     raiz --> exception
+    raiz --> contas
 
     classDef previsto stroke-dasharray: 5 5
-    class social,restaurantes,visitas,feed,ranking,moderacao previsto
+    class social,visitas,feed,ranking,moderacao previsto
 ```
 
 As setas mostram de quem cada módulo depende hoje. Os módulos tracejados ainda não existem: as dependências entre eles entram no diagrama quando forem criados, sempre sem ciclos (regras na seção 4 do `AGENTS.md`).

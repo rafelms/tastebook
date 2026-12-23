@@ -14,7 +14,7 @@ Versão completa, diagrama ER e medições: [Tastebook: modelagem inicial do ban
 | `follows` | Seguir | PK composta; não seguir a si mesmo |
 | `blocks` | Bloqueio | PK composta; não bloquear a si mesmo |
 | `cuisines` | Tipo de comida | 8 tipos do passaporte já inseridos |
-| `restaurants` | Restaurante | `city` padrão Palmas, `state` padrão TO; `map_provider` e `provider_place_id` prontos para o Google Maps; status `active` ou `hidden` |
+| `restaurants` | Restaurante | `city_id` obrigatório aponta para `cities`; nome, endereço (até 200) e bairro (até 80) obrigatórios; nome, endereço e cidade não se repetem; `map_provider` e `provider_place_id` prontos para o Google Maps; status `active` ou `hidden` |
 | `dishes` | Prato | `name_key` gerada pelo banco: "Lámen" e "lamen" são o mesmo prato |
 | `visits` | Visita | `stars` de 1 a 5 |
 | `dish_ratings` | Avaliação de prato | `score` de 0 a 100 em décimos ou nulo |
@@ -28,7 +28,7 @@ Views de leitura: `dish_stats` e `restaurant_stats`.
 
 ## Diagrama ER
 
-Estado depois da V8. `auth.users` pertence ao Supabase Auth; as outras tabelas estão no schema `public`. `reports.target_id` aponta para uma visita, um comentário ou um perfil conforme `target_type`, sem chave estrangeira.
+Estado depois da V9. `auth.users` pertence ao Supabase Auth; as outras tabelas estão no schema `public`. `reports.target_id` aponta para uma visita, um comentário ou um perfil conforme `target_type`, sem chave estrangeira.
 
 ```mermaid
 erDiagram
@@ -38,6 +38,7 @@ erDiagram
     PROFILES ||--o{ FOLLOWS : "follower_id / followee_id"
     PROFILES ||--o{ BLOCKS : "blocker_id / blocked_id"
     CUISINES ||--o{ RESTAURANTS : "cuisine_id"
+    CITIES ||--o{ RESTAURANTS : "city_id"
     RESTAURANTS ||--o{ DISHES : "restaurant_id"
     PROFILES |o--o{ DISHES : "added_by"
     PROFILES ||--o{ WANT_TO_GO : "profile_id"
@@ -100,8 +101,7 @@ erDiagram
         text name
         text address
         text neighborhood
-        text city
-        char state
+        integer city_id FK
         float lat
         float lng
         smallint cuisine_id FK
@@ -186,6 +186,7 @@ erDiagram
 - Detalhes de vários itens em lote (`where visit_id = any(:ids)`), nunca uma consulta por item.
 - Filtrar as views pela coluna da própria view, para o índice ser usado.
 - O "encontra ou cria" do prato é um `insert ... on conflict (restaurant_id, name_key) do update ... returning id`.
+- Restaurante repetido é o de mesmo nome, endereço e cidade, comparados por `normaliza()` (sem diferenciar maiúsculas, acentos e espaços repetidos). O service verifica antes de gravar e o índice único `restaurants_nome_endereco_cidade_uq` cobre gravações simultâneas; nos dois casos a resposta é 409.
 - Nota do prato em décimos inteiros: 95 vira "9,5" só na tela.
 
 ## Migrações
@@ -202,10 +203,11 @@ As migrações ficam em `src/main/resources/db/migration` e rodam pelo Flyway qu
 | `V6__views_de_leitura.sql` | views `dish_stats` e `restaurant_stats` |
 | `V7__acesso_supabase.sql` | RLS ligado sem políticas em todas as tabelas e permissões retiradas de `anon` e `authenticated` |
 | `V8__cidades_ibge.sql` | `cities` com os municípios do IBGE (gerada a partir de um CSV do IBGE), troca `profiles.city` (texto) por `profiles.city_id`, RLS e permissões como na V7 |
+| `V9__restaurantes_cidade_e_regras.sql` | Troca `restaurants.city` e `state` por `city_id` (converte as linhas existentes pelo nome e UF e falha se alguma não casar), limita o tamanho de `address` e `neighborhood` e cria o índice único de restaurante repetido |
 | `db/local/V0__stub_auth.sql` | Só nos perfis `dev` e `test`: cria um `auth.users` mínimo, porque o Postgres puro não tem o schema `auth` do Supabase |
 
 - O perfil `prod` usa só `db/migration`; `dev` e `test` usam também `db/local`.
-- Migração aplicada não se edita: qualquer mudança é uma migração nova (`V8__...`).
+- Migração aplicada não se edita: qualquer mudança é uma migração nova (`V10__...`).
 - As migrações sempre aceitam a versão anterior da API (primeiro adiciona, depois remove).
 - O teste `integration/database/MigrationsIntegrationTest` aplica tudo num Postgres 17 e confere as regras principais: prato com nome repetido, seguir a si mesmo, formato do `username`, papéis válidos, faixa da nota, médias das views, RLS ligado e exclusão em cascata a partir de `auth.users`.
 

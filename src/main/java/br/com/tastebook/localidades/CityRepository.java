@@ -1,6 +1,8 @@
 package br.com.tastebook.localidades;
 
 import br.com.tastebook.localidades.domain.City;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +14,9 @@ interface CityRepository extends JpaRepository<City, Integer> {
 
     @Query("select c from City c where c.id = :id")
     Optional<City> findCity(@Param("id") Integer id);
+
+    @Query("select c from City c where c.id in :ids")
+    List<City> findCities(@Param("ids") Collection<Integer> ids);
 
     @Query(value = """
             select * from public.cities

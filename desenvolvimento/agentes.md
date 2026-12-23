@@ -55,7 +55,8 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
   2. endpoints novos, alterados ou removidos, com método, rota, corpo, respostas e erros (`ProblemDetail` e campos em `errors`);
   3. regras de negócio que a tela precisa respeitar: limites, validações, permissões (por exemplo `ADMIN`), rate limit (429);
   4. se o OpenAPI mudou (o front regenera os tipos com `npm run api:types`) e se há migração nova;
-  5. quebras de contrato e pendências, e como o front deve implementar a mudança.
+  5. quebras de contrato e pendências;
+  6. a tarefa do front, quando o PR envolver o front: o que implementar e como. O Agente Backend descreve o impacto no relatório, e o supervisor confere antes do envio.
 - Pedidos e pendências que vêm do frontend voltam pelo mesmo caminho (Agente Supervisor do Frontend, Agente Mensageiro Frontend, Agente Mensageiro Backend) e chegam ao Agente Supervisor Backend, que decide com o humano se e quando entram numa tarefa.
 
 ## Fluxo de uma tarefa
