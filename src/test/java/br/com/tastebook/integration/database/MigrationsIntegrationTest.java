@@ -19,7 +19,8 @@ class MigrationsIntegrationTest {
 
     private static final List<String> DOMAIN_TABLES = List.of(
             "profiles", "user_roles", "follows", "blocks", "cuisines", "restaurants", "dishes",
-            "want_to_go", "visits", "dish_ratings", "photos", "likes", "comments", "reports", "cities");
+            "want_to_go", "visits", "dish_ratings", "photos", "likes", "comments", "reports", "cities",
+            "restaurant_candidates");
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -29,7 +30,7 @@ class MigrationsIntegrationTest {
         List<String> versions = jdbc.queryForList(
                 "select version from flyway_schema_history where success order by installed_rank", String.class);
 
-        assertThat(versions).containsExactly("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
+        assertThat(versions).containsExactly("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11");
     }
 
     @Test

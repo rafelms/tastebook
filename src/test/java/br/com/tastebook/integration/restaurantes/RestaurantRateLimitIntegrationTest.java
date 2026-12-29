@@ -61,6 +61,26 @@ class RestaurantRateLimitIntegrationTest {
         assertThat(accepted).isLessThan(capacity * 2);
     }
 
+    @Test
+    void candidateImportsAboveLimitReturn429() throws Exception {
+        UUID adminId = TestUsers.newAdmin(jdbc, "candidatoslimite");
+
+        for (long i = 0; i < RateLimitPolicy.RESTAURANT_WRITE.getCapacity(); i++) {
+            importCandidate(adminId, "local-" + i).andExpect(status().isOk());
+        }
+
+        importCandidate(adminId, "excedente").andExpect(status().isTooManyRequests());
+    }
+
+    private ResultActions importCandidate(UUID adminId, String sourceId) throws Exception {
+        return mockMvc.perform(post("/api/admin/restaurant-candidates").with(user(adminId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"items": [{"source": "overture", "sourceId": "%s", "name": "Local", "cityId": 1721000,
+                         "cuisineId": 1, "lat": -10, "lng": -48, "confidence": 0.85}]}
+                        """.formatted(sourceId)));
+    }
+
     private int searchStatus(UUID adminId) throws Exception {
         return mockMvc.perform(get("/api/admin/restaurants").with(user(adminId)))
                 .andReturn().getResponse().getStatus();

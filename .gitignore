@@ -39,3 +39,9 @@ build/
 *.pem
 *.key
 logs/
+
+### Importação de candidatos (ferramentas) ###
+ferramentas/importacao/.venv/
+ferramentas/importacao/saida/
+__pycache__/
+*.pyc
