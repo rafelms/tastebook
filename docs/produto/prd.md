@@ -3,10 +3,10 @@
 | Campo | Valor |
 |---|---|
 | Produto | Tastebook, rede social de restaurantes visitados |
-| Versão do documento | 1.1 |
-| Data | 6 de dezembro de 2026 (versão 1.0 em 1 de dezembro de 2026) |
+| Versão do documento | 1.2 |
+| Data | 29 de dezembro de 2026 (versão 1.1 em 6 de dezembro e 1.0 em 1 de dezembro de 2026) |
 | Responsável | João Profiro |
-| Status | Rascunho com as questões de esquema decididas em 06/12/2026 |
+| Status | Rascunho com as questões de esquema decididas em 06/12/2026 e o plano das etapas A a F decidido em 29/12/2026 |
 | Fontes | Plano de lançamento (8 etapas), protótipo mobile (Tastebook, paleta Brasa Moderna) e protótipo desktop (funcionalidades) |
 
 > Observação: o plano de lançamento e o protótipo desktop ainda usam o nome provisório antigo ("Garfada"). Neste documento o nome oficial é **Tastebook** e a identidade visual válida é a **Brasa Moderna**.
@@ -88,11 +88,11 @@ Prioridade: **P0** = obrigatório no lançamento, **P1** = importante no lançam
 | ID | Requisito | Prioridade |
 |---|---|---|
 | RF-01 | Criar conta e entrar com e-mail ou com Google | P0 |
-| RF-02 | Perfil com foto (ou iniciais em círculo colorido), nome, @usuário e cidade | P0 |
+| RF-02 | Perfil com foto (ou iniciais em círculo colorido), foto de capa opcional, nome, @usuário e cidade | P0 |
 | RF-03 | Contadores de seguidores e seguindo | P0 |
 | RF-04 | Seguir e deixar de seguir outras pessoas | P0 |
-| RF-05 | Excluir a conta e todos os dados (LGPD) | P0 |
-| RF-06 | Bloquear usuário | P0 |
+| RF-05 | Excluir a conta e os dados na hora, sem volta e com confirmação (LGPD). Ficam por 6 meses, em área restrita, só os registros de acesso e o conteúdo com denúncia em aberto (ADR 0009) | P0 |
+| RF-06 | Bloquear usuário: desfaz o seguir dos dois lados, e nenhum vê perfil, visitas ou comentários do outro. As notas continuam na média, e a pessoa bloqueada não é avisada | P0 |
 
 ### 6.2 Feed (Início)
 | ID | Requisito | Prioridade |
@@ -105,19 +105,19 @@ Prioridade: **P0** = obrigatório no lançamento, **P1** = importante no lançam
 | RF-15 | Botão curtir com contador, alternável | P0 |
 | RF-16 | Botão de comentários com contador e lista de comentários | P1 |
 | RF-17 | Botão "Quero ir" que salva o restaurante na lista do usuário, com aviso "Salvo em Quero ir, no seu perfil" / "Removido da lista" | P0 |
-| RF-18 | Filtros em chips: **Todos**, **Amigos** (pessoas que sigo), **Perto de mim** (usa localização, com permissão), **Mais bem avaliados** (nota geral 5) | P0 (Perto de mim: P1) |
+| RF-18 | Filtros em chips: **Todos**, **Amigos** (pessoas que sigo), **Perto de mim** (raio de 5 km; a localização é pedida só ao tocar no filtro e nunca é guardada nem registrada em log), **Mais bem avaliados** (nota geral 5) | P0 (Perto de mim: P1) |
 | RF-19 | Estado vazio: "Nada por aqui ainda." | P0 |
-| RF-20 | Denunciar post | P0 |
+| RF-20 | Denunciar post ou comentário com um motivo. O conteúdo some na hora para quem denunciou, e a equipe decide num painel se oculta para todos. Não há ocultação automática por número de denúncias | P0 |
 
 ### 6.3 Registrar visita (Nova visita)
 | ID | Requisito | Prioridade |
 |---|---|---|
 | RF-30 | Acesso pelo botão central/principal "Nova visita" e pelos botões "Registrar visita" e "+ Adicionar um prato ao cardápio" na página do restaurante (já vem com o restaurante escolhido) | P0 |
-| RF-31 | Escolher o restaurante (busca por nome e bairro) na base própria. Só a equipe cadastra restaurantes; o usuário não cadastra | P0 |
+| RF-31 | Escolher o restaurante (busca por nome e bairro) na base própria. Os restaurantes vêm da importação de dados abertos validada pela equipe ou do cadastro da equipe; o usuário não cadastra | P0 |
 | RF-32 | Nota geral de 1 a 5 estrelas (padrão: 4) | P0 |
 | RF-33 | Lista de pratos, cada um com nome e nota de 0 a 10 (aceita vírgula ou ponto, limitada entre 0 e 10). Botão "+ Adicionar prato" e "✕" para remover. Prato sem nota pode ser salvo sem entrar na média | P0 |
 | RF-34 | Ao abrir pelo "Avaliar este prato", o nome do prato já vem preenchido | P1 |
-| RF-35 | Adicionar várias fotos dos pratos e do ambiente (galeria no celular, seletor de arquivos no computador), com prévia em miniatura | P0 |
+| RF-35 | Adicionar várias fotos dos pratos e do ambiente (galeria no celular, seletor de arquivos no computador), com prévia em miniatura. Até 3 fotos por prato e 10 por visita, somando pratos e ambiente (ADR 0007) | P0 |
 | RF-36 | Comentário livre ("Como foi a experiência?"). Se vazio, salvar como "Visita registrada." | P0 |
 | RF-37 | Ao publicar: o post aparece no topo do feed, o restaurante vira "Já fui" e ganha pino no mapa, e aparece o aviso "Visita publicada e pino adicionado ao mapa!" | P0 |
 | RF-38 | Ao publicar, cada prato avaliado entra no cardápio da galera: se já existe (comparação sem diferenciar maiúsculas), a nota entra na média e a contagem de avaliações sobe; se não existe, é criado com o usuário como "adicionado por" e a foto correspondente, se houver | P0 |
@@ -130,12 +130,12 @@ Prioridade: **P0** = obrigatório no lançamento, **P1** = importante no lançam
 | RF-51 | Filtros: **Todos**, **Já fui**, **Quero ir** | P0 |
 | RF-52 | Tocar no pino abre um cartão com foto, nome, tipo de comida, bairro, status ("Você já foi" / "Na sua lista"), nota média e botão "Ver" | P0 |
 | RF-53 | Pinos acessíveis por teclado (Enter ou espaço abre o cartão) | P1 |
-| RF-54 | Provedor de mapa e busca de lugares: Mapbox ou Google Maps | P0 |
+| RF-54 | Mapa do app com MapLibre e mapas abertos do OpenStreetMap; botão "Abrir no Google Maps" na página do restaurante, por link, sem chave (ADR 0008) | P0 |
 
 ### 6.5 Página do restaurante
 | ID | Requisito | Prioridade |
 |---|---|---|
-| RF-60 | Topo com foto do ambiente e botão voltar (volta para a tela de origem) | P0 |
+| RF-60 | Topo com a foto de capa escolhida pela equipe, ou uma foto de ambiente quando não houver, e botão voltar (volta para a tela de origem) | P0 |
 | RF-61 | Nome, tipo de comida, bairro | P0 |
 | RF-62 | Nota média em destaque (0 a 10), estrelas equivalentes (nota ÷ 2, arredondada), total de avaliações e posição no ranking geral (#N) | P0 |
 | RF-63 | Selo de confiança "✓ Notas verificadas pela comunidade": fora por agora (decisão S7 de 06/12/2026) | Fora do MVP |
@@ -148,7 +148,7 @@ Prioridade: **P0** = obrigatório no lançamento, **P1** = importante no lançam
 ### 6.6 Ranking
 | ID | Requisito | Prioridade |
 |---|---|---|
-| RF-70 | Lista dos restaurantes mais bem avaliados pela comunidade, do maior para o menor | P0 |
+| RF-70 | Lista dos restaurantes mais bem avaliados pela comunidade, do maior para o menor, por cidade. O padrão é a cidade do perfil, ou Palmas se ela ainda não tiver restaurantes. A busca de restaurantes segue a mesma regra | P0 |
 | RF-71 | Filtro por tipo de comida em chips ("Todas as comidas" + tipos em ordem alfabética) | P0 |
 | RF-72 | Cada item: posição (top 3 em destaque), foto do prato destaque, nome, tipo, bairro, nº de avaliações, "Destaque: <melhor prato>", nota | P0 |
 | RF-73 | Nota explicada na tela: "Nota calculada pela média das avaliações de cada prato." | P0 |
@@ -192,7 +192,8 @@ Prioridade: **P0** = obrigatório no lançamento, **P1** = importante no lançam
 10. **Escalas mantidas:** visita de 1 a 5 estrelas; prato de 0 a 10 com uma casa decimal, guardado em décimos inteiros (0 a 100) (S6).
 11. **Editar e apagar visita** é permitido ao autor. Médias e ranking se ajustam sozinhos porque são calculados na leitura (S3).
 12. **Todos os perfis são públicos** no MVP (S2).
-13. **Restaurantes** são cadastrados só pela equipe. As colunas `map_provider` e `provider_place_id` ficam prontas para ligar ao Google Maps no futuro (S1).
+13. **Restaurantes** vêm da importação de dados abertos (Overture Maps) ou do cadastro da equipe. Nenhum importado aparece antes de a equipe validar no painel, e o descartado não volta numa nova importação (ADR 0006, que substitui a S1).
+14. **Tipos de comida** fora do passaporte também existem (Hambúrguer, Pizza, Churrasco, Frutos do mar, Café, Bar, Doces e sorvetes, Lanches e Outros). O passaporte continua com os 8 tipos da RF-82.
 
 ## 8. Modelo de dados (visão inicial)
 
@@ -224,10 +225,10 @@ O esquema detalhado está em `docs/arquitetura/modelo-de-dados.md`.
 | Acessibilidade | Contraste AA, alvos de toque de pelo menos 44 px, rótulos em botões de ícone, navegação por teclado no computador |
 | Tema | Claro e escuro, seguindo a preferência do sistema |
 | Idioma | Português do Brasil. Datas em tempo relativo, decimais com vírgula |
-| Segurança | Login gerenciado (Supabase Auth), acesso por linha, HTTPS, limite de envios, backups automáticos diários |
+| Segurança | Login gerenciado (Supabase Auth), acesso por linha, HTTPS, limite de envios. Backup fica como tarefa futura (decisão de 29/12/2026) |
 | Privacidade (LGPD) | Política de privacidade e termos de uso publicados, exclusão de conta e dados, consentimento para localização |
-| Moderação | Denunciar post, bloquear usuário, regras para fotos nos termos de uso |
-| Medição | Eventos de cadastro, visita publicada, curtida, quero ir e seguir para acompanhar ativos por semana |
+| Moderação | Denunciar post e comentário, bloquear usuário, filtro de nudez no aparelho e regras para fotos nos termos de uso. A moderação automática no servidor é obrigatória antes de abrir ao público |
+| Medição | Cadastros, visitas publicadas, curtidas, quero ir e seguir, calculados do próprio banco num painel da equipe, sem ferramenta de terceiros nem cookies de medição |
 
 ## 10. Identidade visual: Brasa Moderna
 
@@ -259,7 +260,8 @@ Próximo, simples, em segunda pessoa ("Cada pino é um lugar onde você já come
 | API | Spring Boot (monolito modular) em contêiner, ver `docs/arquitetura/system-design.md` | a definir | a definir |
 | Hospedagem do web | Vercel (publica a cada mudança) | grátis (uso não comercial) | cerca de US$ 20/mês |
 | Banco, login e fotos | Supabase | grátis | cerca de US$ 25/mês |
-| Mapa e busca de lugares | Mapbox ou Google Maps | grátis até um limite | pago pelo uso |
+| Mapa | MapLibre com mapas abertos do OpenStreetMap | grátis | a definir |
+| Dados de restaurantes | Overture Maps (dados abertos) | grátis | grátis |
 | Domínio | .com.br ou .app | cerca de R$ 40/ano | igual |
 
 Valores aproximados vindos do plano, a conferir. O plano gratuito da Vercel é para uso não comercial: ao começar a ganhar dinheiro, migrar para o pago.
@@ -310,13 +312,16 @@ Valores aproximados vindos do plano, a conferir. O plano gratuito da Vercel é p
 | # | Questão | Situação |
 |---|---|---|
 | 1 | Marca e domínio: "Tastebook" está livre no INPI e em .com.br / .app? | Em aberto, não verificado |
-| 2 | Base de restaurantes | Decidido em 06/12/2026: base própria, cadastrada só pela equipe; vínculo com Google Maps preparado para o futuro |
+| 2 | Base de restaurantes | Revisto em 29/12/2026: base própria, com importação do Overture Maps validada pela equipe, mais o cadastro manual (ADR 0006) |
 | 3 | Perfil privado | Decidido em 06/12/2026: não há perfil privado no MVP |
 | 4 | Selo "Notas verificadas pela comunidade" | Decidido em 06/12/2026: fora por agora |
 | 5 | Ranking e Top 5 da semana | Decidido em 06/12/2026: mínimo de 5 avaliações; Top 5 usa os últimos 7 dias com mínimo de 3 |
 | 6 | Escalas de nota | Decidido em 06/12/2026: mantidas (1 a 5 estrelas e 0 a 10 por prato) |
 | 7 | Editar e apagar visita | Decidido em 06/12/2026: permitido; médias calculadas na leitura |
-| 8 | Cidade de lançamento | Decidido em 06/12/2026: Palmas-TO e região |
+| 8 | Cidade de lançamento | Decidido em 06/12/2026: Palmas-TO e região. Ranking e busca por cidade, para expandir depois (29/12/2026) |
+| 9 | Responsável pelos dados e e-mail de contato na política de privacidade | Em aberto, a definir no início da etapa F |
+| 10 | Idade mínima e verificação de idade | Teste fechado só com convidados adultos. A regra para o público é pendência jurídica obrigatória antes do lançamento |
+| 11 | Moderação automática de fotos | Adiada em 29/12/2026; obrigatória antes de abrir ao público |
 
 ## 15. Critérios de aceite do MVP
 

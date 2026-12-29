@@ -1,7 +1,7 @@
 # 0002. Decisões de produto que afetam o esquema
 
 - **Data:** 06/12/2026
-- **Status:** Aceita
+- **Status:** Aceita. A S1 foi substituída pela [ADR 0006](0006-importacao-de-restaurantes.md) em 29/12/2026
 
 ## Decisões
 

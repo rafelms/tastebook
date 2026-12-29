@@ -72,9 +72,11 @@ sequenceDiagram
 | Regras de negócio (notas, ranking, feed, moderação, limites) | Spring | Services de cada módulo |
 | Acesso a dados | Spring | Repositories com `@Query`; feed com paginação por cursor |
 | Busca por nome | Postgres | `pg_trgm` e `unaccent` |
-| Fotos | Supabase Storage | O Spring emite URL assinada, o cliente envia direto, o Spring registra a foto |
+| Fotos | Supabase Storage | O Spring emite URL assinada, o cliente envia direto, o Spring recria a imagem e registra só o caminho no banco ([ADR 0007](../decisoes/0007-fotos-e-moderacao.md)) |
+| Mapa | Front | MapLibre com mapas abertos; rotas pelo link do Google Maps ([ADR 0008](../decisoes/0008-mapa-aberto.md)) |
+| Base de restaurantes | Spring | Importação do Overture Maps, validada pela equipe ([ADR 0006](../decisoes/0006-importacao-de-restaurantes.md)) |
 | Limite de envios (RF-39) | Spring | Limite por usuário |
-| Excluir conta (LGPD) | Spring | Apaga dados e fotos e remove o usuário pela API admin do Auth |
+| Excluir conta (LGPD) | Spring | Apaga dados e fotos, remove o usuário pela API admin do Auth e mantém só a guarda legal ([ADR 0009](../decisoes/0009-exclusao-de-conta-e-guarda-legal.md)) |
 | Esquema do banco | Spring | Migrações Flyway no repositório |
 | RLS | Postgres | Ligado sem políticas, só para fechar o acesso direto pelo Supabase |
 

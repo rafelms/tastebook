@@ -23,7 +23,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 - Recebe o relatório do QA backend, confere os problemas contra a documentação e repassa as correções ao Agente Backend.
 - Leva ao humano toda inconsistência entre documentos, entre código e documentação, e toda decisão não prevista. Não corrige documentação nem código por conta própria.
 - Pede buscas ao Agente Buscador Backend quando precisa localizar algo sem gastar contexto.
-- Faz os commits, pushes e PRs do backend, só com autorização explícita do humano, a cada vez, no padrão de tipos do [AGENTS.md](../AGENTS.md) §3 e sem `Co-Authored-By` nem rodapé de IA.
+- Faz os commits, pushes e PRs do backend. Nas tarefas de uma etapa com plano aprovado pelo humano, faz assim que o QA backend aprovar; fora disso, só com autorização explícita, a cada vez. O merge é sempre do humano. Segue o padrão de tipos do [AGENTS.md](../AGENTS.md) §3 e sem `Co-Authored-By` nem rodapé de IA.
 - Antes de abrir um PR, confere se a documentação que ele afeta está atualizada no mesmo PR.
 - Mantém o relatório da sessão em [sessoes/](sessoes/) e este arquivo atualizado.
 
@@ -67,9 +67,10 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 3. O Agente Backend implementa com testes numa branch própria e manda o handoff ao QA backend.
 4. O QA backend valida e manda o relatório ao supervisor.
 5. Se houver problemas, o supervisor confere com a documentação e devolve as correções ao Agente Backend; volta ao passo 3. Dúvida que a documentação não resolve vai ao humano.
-6. Com o QA aprovado, o humano autoriza e o supervisor faz commit, push e PR. O PR entra com a CI verde; merge só com autorização do humano.
+6. Com o QA aprovado, o supervisor faz commit, push e PR, se a tarefa for de uma etapa com plano aprovado; fora disso, espera a autorização do humano. O PR entra com a CI verde; merge só com autorização do humano.
 7. Depois do merge, o Agente Mensageiro Backend avisa o frontend e o Agente Backend faz a limpeza da branch local (regra em AGENTS.md §3).
-8. O supervisor registra a sessão em `sessoes/AAAA-MM-DD.md`.
+8. O plano da funcionalidade vai para o front pelos mensageiros. A próxima tarefa da API começa quando o front publicar a atual (uma funcionalidade por vez).
+9. O supervisor registra a sessão em `sessoes/AAAA-MM-DD.md`.
 
 ## Comunicação com o frontend
 

@@ -29,7 +29,7 @@ Guia para qualquer agente de IA que trabalhe neste repositório. Leia este arqui
 
 ## 3. Git e GitHub
 
-- **Commit, push, PR e merge só com autorização explícita do humano**, a cada vez.
+- **Commit, push, PR e merge só com autorização explícita do humano**, a cada vez. Única exceção (29/12/2026): com o plano da etapa aprovado pelo humano, o Agente Supervisor Backend faz commit, push e PR de cada tarefa desse plano assim que o QA backend aprovar. O merge é sempre do humano.
 - **Sem co-autoria de IA.** Não adicionar `Co-Authored-By` de agente nem rodapés do tipo "Generated with" em commits ou PRs.
 - **Commits e PRs tipificados.** A mensagem do commit e o título do PR seguem `tipo: descrição` ou `tipo(escopo): descrição`, em português, com o módulo ou assunto como escopo opcional. Exemplo: `feat(restaurantes): adiciona busca por cidade`. Quebra de contrato leva `!` antes dos dois-pontos. Tipos:
   - `feat`: funcionalidade nova;

@@ -26,8 +26,22 @@ Uma branch e um PR por tarefa, nesta ordem.
 | B4 | `feat(visitas)`: nova visita | Restaurante, estrelas, pratos com nota e comentário; prato repetido soma ao existente |
 | B5 | `feat(restaurantes)` e `feat(visitas)`: cardápio e "quem já foi" | Pratos com média e número de avaliações, avaliações de cada prato e visitas do restaurante |
 | B6 | `feat(feed)`: feed "Todos" | Posts do mais recente para o mais antigo |
+| B7 | `feat(restaurantes)`: novos tipos de comida | Hambúrguer, Pizza, Churrasco, Frutos do mar, Café, Bar, Doces e sorvetes, Lanches e Outros, fora do passaporte |
+| B8 | `feat(restaurantes)`: importação do Overture | Candidatos de Palmas com confiança de 0,7 ou mais, sem aparecer no app |
+| B9 | `feat(restaurantes)`: validação em lote | A equipe corrige bairro e tipo, aprova ou descarta vários de uma vez |
+| B10 | `feat(restaurantes)`: "Abrir no Google Maps" | O que a página do restaurante precisa para montar o link |
+
+B1 a B6 estão mescladas (PRs #20 a #26), e o front delas está publicado. B7 a B10 foram acrescentadas em 29/12/2026 ([ADR 0006](../../docs/decisoes/0006-importacao-de-restaurantes.md) e [ADR 0008](../../docs/decisoes/0008-mapa-aberto.md)) e seguem o ritmo novo: API mesclada, depois o front, uma por vez.
 
 O contrato de cada endpoint (rota, corpo, respostas e erros) é definido na tarefa correspondente, antes da implementação.
+
+### A definir no contrato da B7 à B10
+
+- **B7:** nome e `slug` de cada tipo, e a tabela que converte as categorias do Overture nos nossos tipos. O que não casar vira "Outros".
+- **B8:** como a importação é executada (arquivo preparado fora da API ou rota da equipe) e o cumprimento das licenças. O corpo das requisições continua limitado a 16 KB. Se envolver execução assíncrona, precisa de aval do humano.
+- **B8:** importar de novo não duplica, não desfaz correção da equipe e não traz de volta o descartado. Candidato igual a restaurante já cadastrado é sinalizado, não duplicado.
+- **B9:** aprovar exige bairro e tipo de comida; o lote tem tamanho máximo; cada item com erro é informado sem derrubar os outros.
+- **B10:** a resposta de `GET /api/restaurants/{id}` pode já bastar para o link. Nesse caso a tarefa é só do front.
 
 ## Módulos
 
@@ -101,7 +115,7 @@ Critério de aceite de cada tarefa, conferido pelo QA, além do `docs/padroes/se
 
 ## Entregas no front
 
-Rotas e comportamento de cada tela são combinados entre o front e o humano. Já definido: tela de cadastro de restaurantes, visível só para `ADMIN` (B2). O front da etapa B é feito depois da B6, antes da etapa C.
+Rotas e comportamento de cada tela são combinados entre o front e o humano. Já definido: tela de cadastro de restaurantes, visível só para `ADMIN` (B2). O front da B1 à B6 foi feito depois da B6; o da B7 à B10 segue cada tarefa da API, antes da etapa C.
 
 ## Critérios de pronto
 
@@ -109,6 +123,8 @@ Rotas e comportamento de cada tela são combinados entre o front e o humano. Já
 - [ ] Uma pessoa encontra o restaurante pela busca e publica uma visita com pratos e notas.
 - [ ] A visita aparece no topo do feed "Todos" e em "quem já foi".
 - [ ] O cardápio da galera mostra o prato com a média certa, sem duplicar nome repetido.
+- [ ] Os locais importados de Palmas só aparecem na busca depois de aprovados no painel, e o descartado não volta ao importar de novo.
+- [ ] A página do restaurante abre o local certo no Google Maps.
 - [ ] CI verde nos dois repositórios.
 
 ## Decisões do humano
@@ -123,4 +139,4 @@ Decididas em 23/12/2026:
 6. Contrato da B2, com a regra de restaurante repetido, a lista da equipe, a tela de cadastro no site e o campo `admin`.
 7. A V9 troca `city` e `state` por `city_id` de uma vez, sem a etapa intermediária de "primeiro adiciona, depois remove", porque nenhuma versão publicada da API usa a tabela `restaurants`.
 8. Contrato e regras da B3 à B6, com a segurança dos dados enviados como critério de aceite.
-9. O backend da etapa B é terminado antes do front dela.
+9. O backend da etapa B é terminado antes do front dela. Vale para a B1 à B6; em 29/12/2026 o humano decidiu uma funcionalidade por vez, da B7 em diante.
