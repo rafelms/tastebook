@@ -18,7 +18,10 @@ interface CuisineRepository extends JpaRepository<Cuisine, Short> {
     @Query("select c from Cuisine c where c.id in :ids")
     List<Cuisine> findCuisines(@Param("ids") Collection<Short> ids);
 
-    @Query(value = "select * from public.cuisines order by public.normaliza(name), id",
+    @Query(value = """
+            select * from public.cuisines
+            order by (slug = 'outros'), public.normaliza(name), id
+            """,
             countQuery = "select count(*) from public.cuisines",
             nativeQuery = true)
     Page<Cuisine> findPage(Pageable pageable);

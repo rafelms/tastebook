@@ -18,7 +18,7 @@ public interface CuisinesApi {
     int PAGE_MAX = 500;
     int SIZE_MAX = 50;
 
-    @Operation(operationId = "listCuisines", summary = "Listar tipos de comida", description = "Em ordem alfabética.")
+    @Operation(operationId = "listCuisines", summary = "Listar tipos de comida", description = "Em ordem alfabética, sem diferenciar acentos, com Outros sempre por último.")
     @ApiResponse(responseCode = "200", description = "Página de tipos")
     @ApiResponse(responseCode = "400", description = "Página inválida",
             content = @Content(mediaType = "application/problem+json",

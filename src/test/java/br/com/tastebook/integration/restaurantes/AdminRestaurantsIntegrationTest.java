@@ -257,6 +257,20 @@ class AdminRestaurantsIntegrationTest {
     }
 
     @Test
+    void newFoodTypesCanBeUsedOnCreateAndPatch() throws Exception {
+        create(restaurant("Burger", "Rua 9").replace("\"cuisineId\": 1", "\"cuisineId\": 9"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.cuisine.slug").value("hamburguer"));
+        String id = createdId("Dog", "Rua 8");
+
+        update(id, """
+                {"cuisineId": 17}
+                """)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cuisine.name").value("Outros"));
+    }
+
+    @Test
     void hiddenRestaurantStaysInTheTeamListAndCanBeReactivated() throws Exception {
         String id = createdId("Sushi", "Rua 1");
 
