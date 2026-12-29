@@ -210,6 +210,19 @@ Consulte esta seção ao planejar qualquer mudança nas tabelas ou nos módulos 
 - **Ajustar junto:** `RestaurantCatalog.findAllActive`, que monta os restaurantes de cada página com o mesmo critério. Se os dois divergirem, a página volta a vir incompleta.
 - **Como conferir:** `FeedIntegrationTest`, no caso `hiddenRestaurantsNeverShortenAPageAndComeBackWhenReactivated`, e o plano de execução com volume.
 
+## Mudanças previstas (etapas B a F)
+
+Levantadas em 29/12/2026, comparando as decisões com o esquema atual. Cada uma vira migração na tarefa correspondente, com o contrato aprovado pelo humano.
+
+| Etapa | O que o esquema atual não cobre |
+|---|---|
+| B | `cuisines` só tem os 8 tipos do passaporte; entram os novos, com `in_passport = false` |
+| B | `restaurants.neighborhood` é obrigatório e a base importada não traz bairro; `map_provider` só aceita `mapbox` e `google` |
+| B | Importados à espera de validação e descartados. Proposta: tabela própria de candidatos, que só gera a linha em `restaurants` na aprovação. Assim `restaurants.status` não muda, nem a consulta do feed |
+| C | `visits` e `comments` não têm situação para a equipe ocultar o conteúdo denunciado |
+| D | `profiles` não tem caminho da foto de capa; `photos` não tem situação de ocultada nem caminho da miniatura; `report_target` não inclui foto |
+| F | Registros de acesso com prazo de 6 meses (ADR 0009) |
+
 ## Migrações
 
 As migrações ficam em `src/main/resources/db/migration` e rodam pelo Flyway quando a aplicação sobe.

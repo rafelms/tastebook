@@ -19,21 +19,34 @@ Esta pasta acompanha a construção do Tastebook: o que cada fase deve entregar,
 
 ## Etapas do MVP
 
-Decidido com o humano em 07/12/2026: depois da fase 1, o trabalho segue em etapas verticais. Cada etapa entrega API e front juntos e termina com algo usável, sem mudar a arquitetura: os módulos, o modelo de dados (V1 a V8) e o contrato OpenAPI continuam os mesmos, e cada etapa só acrescenta endpoints e telas.
+Decidido com o humano em 07/12/2026: depois da fase 1, o trabalho segue em etapas verticais. Cada etapa entrega API e front juntos e termina com algo usável, sem trocar a arquitetura: a API continua um monolito modular, com os módulos previstos no `AGENTS.md`. O modelo de dados e o contrato crescem a cada etapa, por migrações novas (ver "Mudanças previstas" no [modelo de dados](../docs/arquitetura/modelo-de-dados.md)) e pelas ADRs 0006 a 0009.
 
 | Etapa | Entrega | Pronta quando | Situação |
 |---|---|---|---|
 | [A. Base ponta a ponta](fases/etapa-a-base-ponta-a-ponta.md) | Repositório do front, login pelo Supabase, cadastro do perfil com busca de cidade, tela de perfil; API publicada no Render ([ADR 0005](../docs/decisoes/0005-hospedagem-da-api-no-render.md)) e front na Vercel | Uma pessoa cria a conta e vê o próprio perfil no site publicado | Em andamento |
-| [B. Núcleo do MVP](fases/etapa-b-nucleo-do-mvp.md) | Restaurantes cadastrados pela equipe (rota de `ADMIN`), busca de restaurante, nova visita sem fotos (estrelas, pratos com nota, comentário), página do restaurante com cardápio da galera e "quem já foi", feed "Todos" | Uma pessoa posta uma visita e ela aparece no feed e na página do restaurante | Em andamento |
-| C. Social | Seguir, feed "Amigos", curtir, comentar, "Quero ir", perfil de outras pessoas com abas | Um grupo de amigos usa entre si | Não iniciada |
-| D. Fotos | Envio direto ao Storage com URL assinada, galeria no post, fotos do ambiente e dos pratos | Visita completa como no PRD | Não iniciada |
-| E. Mapa, ranking e passaporte | Mapa com pinos "Já fui" e "Quero ir", ranking com filtro por cozinha, estatísticas e passaporte de sabores | Critérios de produto do PRD atendidos | Não iniciada |
-| F. Regras, LGPD e acabamento | Excluir conta, bloquear, denunciar, textos legais, versão para computador, PWA | Pronto para o teste com amigos (etapa 6 do roadmap do PRD) | Não iniciada |
+| [B. Núcleo do MVP](fases/etapa-b-nucleo-do-mvp.md) | Restaurantes importados de dados abertos e validados pela equipe, ou cadastrados por ela (rota de `ADMIN`), busca de restaurante, nova visita sem fotos (estrelas, pratos com nota, comentário), página do restaurante com cardápio da galera e "quem já foi", feed "Todos" | Uma pessoa posta uma visita e ela aparece no feed e na página do restaurante | Em andamento |
+| [C. Social](fases/etapa-c-social.md) | Editar e apagar visita, perfil com abas, seguir, feed "Amigos", "Quero ir", curtir, "Mais bem avaliados", bloquear, comentar e denunciar | Um grupo de amigos usa entre si | Não iniciada |
+| D. Fotos | Envio direto ao Storage com URL assinada, galeria no post, fotos do ambiente e dos pratos, foto e capa do perfil, capa do restaurante, denúncia de fotos | Visita completa como no PRD | Não iniciada |
+| E. Mapa, ranking e passaporte | Mapa com pinos "Já fui" e "Quero ir", ranking por cidade com filtro por cozinha, passaporte de sabores e "Perto de mim" | Critérios de produto do PRD atendidos | Não iniciada |
+| F. Regras, LGPD e acabamento | Excluir conta com guarda legal, textos legais, medição de uso, versão para computador, PWA, e-mail próprio (SMTP) | Pronto para o teste com amigos (etapa 6 do roadmap do PRD) | Não iniciada |
 
-- Fotos ficam na etapa D porque dependem de decisões ainda abertas (tamanho máximo, EXIF, antivírus); a tabela `photos` já existe.
-- O provedor do mapa (Mapbox ou Google) precisa ser decidido antes da etapa E.
+- As regras das fotos (etapa D) estão na [ADR 0007](../docs/decisoes/0007-fotos-e-moderacao.md); a tabela `photos` já existe.
+- O mapa (etapa E) usa mapas abertos ([ADR 0008](../docs/decisoes/0008-mapa-aberto.md)).
+- A linha de chegada da etapa F é o teste fechado com 20 a 50 convidados adultos, sem data fixa. A abertura ao público é um plano posterior.
+- **Ritmo, decidido em 29/12/2026:** uma funcionalidade por vez. A API é feita, validada e mesclada; depois o plano vai para o front; a próxima começa quando o front publicar a atual.
+- **Autorizações, decididas em 29/12/2026:** com o plano da etapa aprovado, o supervisor faz commit, push e PR assim que o QA aprovar cada tarefa. O merge é sempre do humano.
 - O módulo `localidades` (cidades fora de `contas`) entra no início da etapa B, quando restaurantes passam a usar cidade.
 - Cada etapa ganha um arquivo em [fases/](fases/), escrito com o humano antes de começar.
+
+## Tarefas futuras
+
+| Tarefa | Quando |
+|---|---|
+| Moderação automática de fotos no servidor | Obrigatória antes de abrir ao público |
+| Idade mínima e verificação de idade | Obrigatória antes de abrir ao público, com o jurídico |
+| Backup do banco | Sem data, por decisão do humano |
+| Planos pagos (Render, Supabase) e troca do storage | Antes de convidar testadores, ou quando os limites gratuitos apertarem |
+| Domínio e marca | No plano de lançamento |
 
 ## Modelo de relatório de sessão
 

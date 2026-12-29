@@ -80,14 +80,15 @@ As fotos vão do cliente direto para o Supabase Storage por URL assinada (ver sy
 
 | Ponto | Proteção |
 |---|---|
-| Bucket no Storage | Bucket privado, tipos permitidos só `image/jpeg`, `image/png` e `image/webp`, e tamanho máximo por arquivo (proposta: 5 MB, a confirmar) |
-| API ao emitir a URL assinada | Só para usuário autenticado, com limite de quantidade por visita e por hora, caminho do objeto gerado pela API (o cliente não escolhe nome nem pasta) e validade curta |
-| API ao registrar a foto na visita | Confere tamanho, confere o tipo real pelos primeiros bytes do arquivo (assinatura JPEG, PNG ou WebP), não pela extensão nem pelo `Content-Type` informado, e confere largura e altura máximas lendo só o cabeçalho, antes de decodificar a imagem. Arquivo que não passa é apagado do Storage e a requisição recebe 422 |
+| Bucket no Storage | Bucket privado, tipos permitidos só `image/jpeg`, `image/png` e `image/webp`, e tamanho máximo de 2 MB por arquivo. O app reduz a foto antes do envio (originais de até 25 MB, 1600 px no lado maior) |
+| API ao emitir a URL assinada | Só para usuário autenticado, com limite de quantidade por prato (3), por visita (10) e por hora, caminho do objeto gerado pela API (o cliente não escolhe nome nem pasta) e validade curta |
+| API ao registrar a foto na visita | Confere tamanho, confere o tipo real pelos primeiros bytes do arquivo (assinatura JPEG, PNG ou WebP), não pela extensão nem pelo `Content-Type` informado, e confere largura e altura máximas lendo só o cabeçalho, antes de decodificar a imagem. Depois recria a imagem do zero e guarda só a versão recriada. Arquivo que não passa é apagado do Storage e a requisição recebe 422 |
 
 - Nunca aceitar arquivos compactados (zip, gz, rar e similares), PDFs, SVG ou qualquer formato que não seja imagem raster.
 - Nunca descompactar ou decodificar arquivo enviado pelo usuário sem antes checar tamanho e dimensões, para evitar "bombas" de descompressão que esgotam a memória do servidor.
-- Remover metadados (EXIF, incluindo localização GPS) das fotos, por privacidade (LGPD). Hoje o cliente comprime a imagem antes do envio; a forma de garantir isso no servidor será decidida com o humano na fase de fotos.
-- Varredura de conteúdo malicioso (antivírus) e moderação automática de imagens imprópria ficam como decisão a tomar com o humano antes da fase de fotos.
+- Remover metadados (EXIF, incluindo localização GPS) das fotos, por privacidade (LGPD). O servidor garante isso ao recriar a imagem ([ADR 0007](../decisoes/0007-fotos-e-moderacao.md)). O consumo de memória é medido na etapa D, por causa dos 512 MB do servidor.
+- Sem antivírus: recriar a imagem descarta o que não é imagem.
+- No teste fechado, a foto aparece na hora, com filtro de nudez no aparelho, denúncia e remoção pela equipe. O filtro do aparelho pode ser burlado e não conta como proteção do servidor. A moderação automática no servidor é obrigatória antes de abrir ao público.
 
 ### Outros cuidados
 
