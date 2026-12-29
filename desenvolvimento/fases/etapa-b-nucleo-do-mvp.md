@@ -31,14 +31,14 @@ Uma branch e um PR por tarefa, nesta ordem.
 | B9 | `feat(restaurantes)`: validação em lote | A equipe corrige bairro e tipo, aprova ou descarta vários de uma vez |
 | B10 | `feat(restaurantes)`: "Abrir no Google Maps" | O que a página do restaurante precisa para montar o link |
 
-B1 a B6 estão mescladas (PRs #20 a #26), e o front delas está publicado. B7 a B10 foram acrescentadas em 29/12/2026 ([ADR 0006](../../docs/decisoes/0006-importacao-de-restaurantes.md) e [ADR 0008](../../docs/decisoes/0008-mapa-aberto.md)) e seguem o ritmo novo: API mesclada, depois o front, uma por vez.
+B1 a B6 estão mescladas (PRs #20 a #26), e o front delas está publicado. B7 a B10 foram acrescentadas em 29/12/2026 ([ADR 0006](../../docs/decisoes/0006-importacao-de-restaurantes.md) e [ADR 0008](../../docs/decisoes/0008-mapa-aberto.md)) e seguem o ritmo novo: API mesclada, depois o front, uma por vez. A B7 está implementada; o front não tem o que implementar.
 
 O contrato de cada endpoint (rota, corpo, respostas e erros) é definido na tarefa correspondente, antes da implementação.
 
-### A definir no contrato da B7 à B10
+### A definir no contrato da B8 à B10
 
-- **B7:** nome e `slug` de cada tipo, e a tabela que converte as categorias do Overture nos nossos tipos. O que não casar vira "Outros".
 - **B8:** como a importação é executada (arquivo preparado fora da API ou rota da equipe) e o cumprimento das licenças. O corpo das requisições continua limitado a 16 KB. Se envolver execução assíncrona, precisa de aval do humano.
+- **B8:** a tabela que converte as categorias do Overture nos nossos tipos. O que não casar vira "Outros".
 - **B8:** importar de novo não duplica, não desfaz correção da equipe e não traz de volta o descartado. Candidato igual a restaurante já cadastrado é sinalizado, não duplicado.
 - **B9:** aprovar exige bairro e tipo de comida; o lote tem tamanho máximo; cada item com erro é informado sem derrubar os outros.
 - **B10:** a resposta de `GET /api/restaurants/{id}` pode já bastar para o link. Nesse caso a tarefa é só do front.
@@ -81,6 +81,25 @@ Mover só as cidades criaria dependência circular: `contas` usa cidades, e a bu
 - Restaurante com nome, endereço e cidade iguais a outro, sem diferenciar maiúsculas e acentos, é recusado com 409.
 - Cidade ou cozinha inexistente dá 422; quem não é `ADMIN` recebe 403.
 - A foto de capa fica para a etapa D.
+
+## Contrato da B7
+
+| id | slug | Nome | O que cobre |
+|---|---|---|---|
+| 9 | `hamburguer` | Hambúrguer | Hamburguerias |
+| 10 | `pizza` | Pizza | Pizzarias |
+| 11 | `churrasco` | Churrasco | Churrascarias e carnes |
+| 12 | `frutos-do-mar` | Frutos do mar | Peixes |
+| 13 | `cafe` | Café | Padarias e casas de chá |
+| 14 | `bar` | Bar | Cervejarias e gastrobares |
+| 15 | `doces-e-sorvetes` | Doces e sorvetes | Sorveterias, confeitarias e chocolaterias |
+| 16 | `lanches` | Lanches | Fast food, food truck, cachorro-quente e sucos |
+| 17 | `outros` | Outros | O que não tiver tipo claro |
+
+- Os 8 tipos do passaporte não mudam; os 9 acima ficam fora do passaporte.
+- `GET /api/cuisines`: mesma rota e mesmos campos, paginado. Ordem alfabética sem diferenciar acentos, com "Outros" sempre por último.
+- Cadastro e edição de restaurante aceitam os 17 tipos; tipo inexistente dá 422.
+- A tabela que converte as categorias do Overture nos nossos tipos fica na B8.
 
 ## Contrato da B3 à B6
 

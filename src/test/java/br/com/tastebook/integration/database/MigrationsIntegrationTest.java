@@ -29,7 +29,7 @@ class MigrationsIntegrationTest {
         List<String> versions = jdbc.queryForList(
                 "select version from flyway_schema_history where success order by installed_rank", String.class);
 
-        assertThat(versions).containsExactly("0", "1", "2", "3", "4", "5", "6", "7", "8", "9");
+        assertThat(versions).containsExactly("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
     }
 
     @Test
@@ -51,6 +51,17 @@ class MigrationsIntegrationTest {
                 "select count(*) from cuisines where in_passport", Integer.class);
 
         assertThat(passportCuisines).isEqualTo(8);
+    }
+
+    @Test
+    void newFoodTypesAreSeededOutsideThePassport() {
+        Integer nonPassportCuisines = jdbc.queryForObject(
+                "select count(*) from cuisines where not in_passport", Integer.class);
+
+        assertThat(nonPassportCuisines).isEqualTo(9);
+        assertThat(jdbc.queryForObject(
+                "select count(*) from cuisines where slug = 'outros' and name = 'Outros' and not in_passport",
+                Integer.class)).isEqualTo(1);
     }
 
     @Test

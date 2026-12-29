@@ -149,7 +149,7 @@ Prioridade: **P0** = obrigatório no lançamento, **P1** = importante no lançam
 | ID | Requisito | Prioridade |
 |---|---|---|
 | RF-70 | Lista dos restaurantes mais bem avaliados pela comunidade, do maior para o menor, por cidade. O padrão é a cidade do perfil, ou Palmas se ela ainda não tiver restaurantes. A busca de restaurantes segue a mesma regra | P0 |
-| RF-71 | Filtro por tipo de comida em chips ("Todas as comidas" + tipos em ordem alfabética) | P0 |
+| RF-71 | Filtro por tipo de comida em chips ("Todas as comidas" + tipos em ordem alfabética, com "Outros" por último) | P0 |
 | RF-72 | Cada item: posição (top 3 em destaque), foto do prato destaque, nome, tipo, bairro, nº de avaliações, "Destaque: <melhor prato>", nota | P0 |
 | RF-73 | Nota explicada na tela: "Nota calculada pela média das avaliações de cada prato." | P0 |
 | RF-74 | Vazio: "Nenhum restaurante desse tipo ainda." | P0 |
