@@ -58,6 +58,7 @@ class AdminRestaurantCandidatesIntegrationTest {
     @AfterEach
     void cleanUp() {
         jdbc.update("delete from restaurant_candidates");
+        jdbc.update("delete from restaurants where name = 'Aprovado'");
         jdbc.update("delete from auth.users where id = ?", adminId);
     }
 
@@ -87,7 +88,12 @@ class AdminRestaurantCandidatesIntegrationTest {
     @Test
     void reimportIgnoresApprovedCandidateWithoutChangingIt() throws Exception {
         importBatch(item("1", "Aprovado", PIZZA));
-        jdbc.update("update restaurant_candidates set status = 'approved'");
+        jdbc.update("update restaurant_candidates set status = 'approved', restaurant_id = ?",
+                jdbc.queryForObject("""
+                        insert into restaurants (name, address, neighborhood, postal_code, city_id, lat, lng, cuisine_id)
+                        values ('Aprovado', 'Rua 1', 'Centro', '77001000', 1721000, -10, -48, 1)
+                        returning id
+                        """, UUID.class));
 
         assertCreatedAndIgnored(importBatch(item("1", "Trocado", OUTROS)), 0, 1);
         assertThat(jdbc.queryForObject("select status from restaurant_candidates", String.class)).isEqualTo("approved");
@@ -256,6 +262,19 @@ class AdminRestaurantCandidatesIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "select created_at > timestamptz '2001-01-01 00:00:00+00' from restaurant_candidates",
                 Boolean.class)).isTrue();
+    }
+
+    @Test
+    void postalCodeFromImportKeepsEightDigitsAndGenericBecomesEmpty() throws Exception {
+        importBatch(item("1", "Com CEP", PIZZA).replace("\"source\"", "\"postalCode\": \"77001-000\", \"source\""),
+                item("2", "CEP Generico", PIZZA).replace("\"source\"", "\"postalCode\": \"77000-000\", \"source\""));
+
+        assertThat(jdbc.queryForObject(
+                "select postal_code from restaurant_candidates where source_id = '1'", String.class))
+                .isEqualTo("77001000");
+        assertThat(jdbc.queryForObject(
+                "select postal_code from restaurant_candidates where source_id = '2'", String.class))
+                .isNull();
     }
 
     @Test

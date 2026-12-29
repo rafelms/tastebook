@@ -115,7 +115,7 @@ class InvalidTextIntegrationTest {
     void invisibleRestaurantTextsReturn400OnCreateAndUpdate() throws Exception {
         String invisible = """
                 {"name": "%1$s", "address": "%1$s", "neighborhood": "%1$s",
-                 "cityId": 1721000, "cuisineId": 1, "lat": -10, "lng": -48}
+                 "postalCode": "77001000", "cityId": 1721000, "cuisineId": 1, "lat": -10, "lng": -48}
                 """.formatted(INVISIBLE);
 
         expectBadRequest(body(post("/api/admin/restaurants"), invisible))

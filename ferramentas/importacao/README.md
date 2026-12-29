@@ -24,7 +24,7 @@ O script lê o S3 público do Overture (região `us-west-2`) com o DuckDB, filtr
 3. Mantém só o município de Palmas: localidade "Palmas" (com ou sem ", TO"), vazia ou "Plano Diretor Sul", com região TO, BR-TO ou vazia. Qualquer outro município fica de fora.
 4. Fica de fora o local cujo endereço cita Luzimangues, mesmo que declare Palmas. Luzimangues é distrito de Porto Nacional.
 5. Converte a categoria principal do Overture em um dos 17 tipos de comida. Categoria sem correspondência vira "Outros".
-6. Monta cada item só com os campos do contrato da API: origem, id na origem, nome, cidade (`1721000`), tipo, latitude, longitude, confiança, endereço e bairro. Telefone, e-mail, sites e redes não entram.
+6. Monta cada item só com os campos do contrato da API: origem, id na origem, nome, cidade (`1721000`), tipo, latitude, longitude, confiança, endereço, bairro e CEP. Telefone, e-mail, sites e redes não entram.
 
 ### Regra do bairro
 
@@ -35,6 +35,11 @@ O script lê o S3 público do Overture (região `us-west-2`) com o DuckDB, filtr
 - "Plano Diretor Sul" ou "Plano Diretor Norte" escrito por extenso vale como sugestão quando nada mais foi reconhecido. Se houver um bairro com nome, ele prevalece.
 - Sem nada reconhecível, ou com dois bairros diferentes no mesmo endereço (Sul e Norte, ou Sul e um nome, por exemplo), o bairro fica vazio. Nada é deduzido por coordenada, nome de shopping ou avenida. "Av. NS-02" e "Av. LO-05" não indicam Sul nem Norte.
 - O endereço não é reescrito: quadra, lote e QI continuam como vieram.
+
+### Regra do CEP
+
+- Vem de `addresses[1].postcode`. Tira espaço, ponto e hífen; fica se sobrarem exatamente 8 dígitos, na faixa 77 e diferentes de `77000000`. Senão, o CEP fica vazio. `77000-000` conta como vazio.
+- Por isso o CEP de "77026 005" ou "77.001-128" entra, sem mudar o filtro.
 
 ## Tabela de conversão
 
@@ -52,6 +57,10 @@ A tabela está em `candidatos.py`, em `CATEGORIA_PARA_TIPO`, e é a mesma do con
 | Itens com bairro Plano Diretor Norte | 132 |
 | Itens com Praia da Graciosa, Taquaralto ou Aureny | 13 |
 | Itens sem bairro (sem nada reconhecível, ou com dois bairros diferentes) | 147 |
+| Entre os 610, com algum valor de CEP | 588 |
+| Entre os 610, com 8 dígitos (depois de tirar os separadores) | 583 |
+| Entre os 610, CEP genérico (`77000000`, com ou sem hífen) | 9 |
+| Entre os 610, CEP utilizável (8 dígitos, faixa 77, não genérico) | 574 |
 | Dos 610, sem localidade declarada (ficam dentro) | 12 |
 | Dos 610, com localidade "Plano Diretor Sul" (ficam dentro) | 1 |
 | Outros municípios ou Luzimangues (ficam fora) | 7 |
@@ -64,6 +73,7 @@ Os 610 são o total do município de Palmas com confiança de 0,7 ou mais. A dif
 - Um local de outro município que se declare "Palmas", e cujo endereço não cite Luzimangues, passa pelo filtro. A validação da equipe no painel cobre esse caso.
 - Locais sem taxonomia não entram, mesmo que sejam restaurantes. São 112 no retângulo com confiança de 0,7 ou mais.
 - A importação cobre só o município de Palmas. Registros de Luzimangues, distrito de Porto Nacional, ficam fora.
+- Há 11 pares de locais com o mesmo nome e endereço entre os 610 (contagem do QA). Na aprovação, o segundo de cada par dá `duplicate`, e a equipe o descarta.
 
 ## Testes
 

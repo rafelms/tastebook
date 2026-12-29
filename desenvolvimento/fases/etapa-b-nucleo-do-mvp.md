@@ -35,10 +35,8 @@ B1 a B6 estão mescladas (PRs #20 a #26), e o front delas está publicado. B7 a 
 
 O contrato de cada endpoint (rota, corpo, respostas e erros) é definido na tarefa correspondente, antes da implementação.
 
-### A definir no contrato da B9 e da B10
+### A definir no contrato da B10
 
-- **B9:** candidato igual a restaurante já cadastrado é sinalizado, não duplicado. A sinalização é da B9, não da B8.
-- **B9:** aprovar exige bairro e tipo de comida; o lote tem tamanho máximo; cada item com erro é informado sem derrubar os outros.
 - **B10:** a resposta de `GET /api/restaurants/{id}` pode já bastar para o link. Nesse caso a tarefa é só do front.
 
 ## Contrato da B8
@@ -99,6 +97,42 @@ Importação de candidatos do Overture Maps, pelo script em [ferramentas/importa
 ### Licenças
 
 As fontes e as licenças estão na [ADR 0006](../../docs/decisoes/0006-importacao-de-restaurantes.md). A página "Fontes dos dados" do site é do front e precisa estar no ar antes da primeira aprovação de candidato, na B9.
+
+## Contrato da B9
+
+Validação dos candidatos pela equipe e CEP obrigatório no cadastro manual (decisão do humano, 29/12/2026). A B8 está mesclada (PR #31) e em produção.
+
+### CEP
+
+- Campo `postalCode`: 8 dígitos, com ou sem hífen. Guarda e devolve com 8 dígitos; só confere o formato, sem serviço externo. `77000000` e `77000-000` são recusados na API.
+- Cadastro manual: obrigatório; sem CEP dá 400.
+- Edição manual: se o restaurante não tem CEP e a requisição não envia o campo, recusa com 422 quando a requisição muda algum dado além do `status`. Mudar só o `status` (ocultar ou reativar) segue funcionando sem CEP.
+- Importação: opcional; `77000-000` conta como vazio, sem derrubar o lote.
+- Respostas da equipe e a página do restaurante devolvem o CEP, que pode ser nulo.
+- Pendência: entre a publicação da API e a do front, a tela atual não envia CEP. Por isso o cadastro manual dá erro, e a edição de quem está sem CEP também.
+- Intenção do humano: recriar o banco de produção no futuro, quando o CEP poderá virar obrigatório também no banco. Hoje a V12 não exige, porque há restaurantes sem CEP.
+
+### Rotas (só `ADMIN`)
+
+| Método e rota | O que faz |
+|---|---|
+| `GET /api/admin/restaurant-candidates` | Paginada. Busca `q` por nome, endereço e bairro; `status` (padrão `pending`); `cuisineId`; `missingNeighborhood` e `missingPostalCode`. Cada item traz `warnings` |
+| `PATCH /api/admin/restaurant-candidates/{id}` | Corrige nome, endereço, bairro, CEP, tipo, cidade, latitude e longitude de um pendente. 404 se não existe; 409 se não está pendente |
+| `PATCH /api/admin/restaurant-candidates` | Aplica bairro e/ou tipo a vários pendentes. CEP, cidade, latitude e longitude não entram no lote |
+| `POST /api/admin/restaurant-candidates/approve` | Aprova e cria o restaurante ativo |
+| `POST /api/admin/restaurant-candidates/discard` | Descarta pendente |
+| `POST /api/admin/restaurant-candidates/restore` | Devolve descartado para pendente |
+
+- Limites: leitura com `RESTAURANT_SEARCH` (120 por minuto); escrita com `RESTAURANT_WRITE` (30 por minuto). Cada requisição de lote conta uma vez.
+- Lote de 1 a 50 ids; ids repetidos contam uma vez; lista vazia ou acima de 50 dá 400.
+- Cada item é independente, numa transação própria. A resposta é `{done, failures}`, e cada falha traz `id` e `reason`.
+- Motivos: `not_found` (não existe); `invalid_status` (não está na situação que a ação exige); `missing_data` (com `missingFields`: `address`, `neighborhood` ou `postalCode`); `duplicate` (repetido); `internal_error` (erro de acesso a dados do item, registrado em log com o id; a resposta não traz detalhe do banco; só esse item é desfeito e os outros seguem).
+- Aprovar exige endereço, bairro, CEP e tipo.
+- Repetido na aprovação é só o que tem o mesmo nome, endereço e cidade de restaurante existente, ou de outro candidato aprovado antes no mesmo lote. Mesmo nome sozinho só avisa.
+- Descartar só vale para pendente. Restaurar só vale para descartado.
+- Corrida: a linha do candidato é bloqueada na ação. Aprovações simultâneas do mesmo candidato, ou de dois iguais, criam um restaurante só e não dão erro 500.
+- Avisos (`warnings`): `same_name_in_city` (restaurante com o mesmo nome na cidade), `same_name_and_address_in_city` (mesmo nome e endereço na cidade) e `same_name_candidate` (outro candidato pendente com o mesmo nome na cidade). Restaurante gerado pelo próprio candidato não conta.
+- Sem execução assíncrona.
 
 ## Módulos
 
@@ -217,3 +251,4 @@ Decididas em 23/12/2026:
 8. Contrato e regras da B3 à B6, com a segurança dos dados enviados como critério de aceite.
 9. O backend da etapa B é terminado antes do front dela. Vale para a B1 à B6; em 29/12/2026 o humano decidiu uma funcionalidade por vez, da B7 em diante.
 10. Contrato da B8 aprovado em 29/12/2026: importação só do município de Palmas, com a regra de bairro (Sul, Norte e os quatro nomes; sem nada reconhecível, vazio) e Luzimangues fora (é distrito de Porto Nacional).
+11. Contrato da B9 aprovado em 29/12/2026: CEP obrigatório no cadastro manual, com a intenção de torná-lo obrigatório também no banco quando o banco de produção for recriado; validação em lote de candidatos com as regras da seção "Contrato da B9".

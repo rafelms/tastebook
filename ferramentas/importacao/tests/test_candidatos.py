@@ -93,7 +93,7 @@ class ItemDoLoteTest(unittest.TestCase):
         item = candidatos.item_do_lote(linha())
 
         self.assertEqual({"source", "sourceId", "name", "cityId", "cuisineId", "lat", "lng", "confidence",
-                          "address", "neighborhood"}, set(item))
+                          "address", "neighborhood", "postalCode"}, set(item))
         self.assertEqual("overture", item["source"])
         self.assertEqual(1721000, item["cityId"])
         self.assertEqual(10, item["cuisineId"])
@@ -246,6 +246,31 @@ class EscopoTest(unittest.TestCase):
 
     def test_porto_nacional_is_out(self):
         self.assertFalse(candidatos.esta_no_escopo(linha(localidade="Porto Nacional")))
+
+
+class CepTest(unittest.TestCase):
+
+    def test_eight_digits_in_the_77_range_are_kept(self):
+        self.assertEqual("77062078", candidatos.cep_aceito("77062-078"))
+        self.assertEqual("77062078", candidatos.cep_aceito("77062078"))
+
+    def test_separators_other_than_hyphen_are_removed(self):
+        self.assertEqual("77026005", candidatos.cep_aceito("77026 005"))
+        self.assertEqual("77001128", candidatos.cep_aceito("77.001-128"))
+
+    def test_generic_cep_is_refused_with_or_without_hyphen(self):
+        self.assertIsNone(candidatos.cep_aceito("77000000"))
+        self.assertIsNone(candidatos.cep_aceito("77000-000"))
+
+    def test_short_placeholder_and_outside_77_range_are_refused(self):
+        self.assertIsNone(candidatos.cep_aceito("77015"))
+        self.assertIsNone(candidatos.cep_aceito("<<not-applicable>>"))
+        self.assertIsNone(candidatos.cep_aceito("74000-000"))
+        self.assertIsNone(candidatos.cep_aceito(None))
+
+    def test_item_carries_the_postal_code_or_null(self):
+        self.assertEqual("77062078", candidatos.item_do_lote(linha(cep="77062-078"))["postalCode"])
+        self.assertIsNone(candidatos.item_do_lote(linha(cep="<<not-applicable>>"))["postalCode"])
 
 
 class ReleaseTest(unittest.TestCase):

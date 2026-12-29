@@ -1,4 +1,5 @@
 import argparse
+import re
 import json
 import os
 import sys
@@ -16,6 +17,7 @@ CONSULTA = """
 select id,
        names.primary as nome,
        addresses[1].freeform as endereco,
+       addresses[1].postcode as cep,
        addresses[1].locality as localidade,
        addresses[1].region as uf,
        taxonomy.primary as categoria,
@@ -77,6 +79,10 @@ def estatisticas(linhas):
         "municipio_palmas": len(palmas),
         "sem_municipio_identificado": sum(1 for l in confiaveis if not l["localidade"]),
         "fora_de_palmas_incluindo_sem_municipio": len(confiaveis) - len(palmas),
+        "cep_com_algum_valor_entre_os_de_palmas": sum(1 for l in palmas if l["cep"] not in (None, "")),
+        "cep_utilizavel_entre_os_de_palmas": sum(1 for l in palmas if candidatos.cep_aceito(l["cep"])),
+        "cep_oito_digitos_entre_os_de_palmas": sum(1 for l in palmas if l["cep"] and len(re.sub(r"[\s.\-]", "", l["cep"])) == 8 and re.sub(r"[\s.\-]", "", l["cep"]).isdigit()),
+        "cep_generico_entre_os_de_palmas": sum(1 for l in palmas if l["cep"] and re.sub(r"[\s.\-]", "", l["cep"]) == candidatos.CEP_GENERICO),
     }
 
 
