@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import br.com.tastebook.support.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -49,6 +50,8 @@ class ApiDocsIntegrationTest {
                 .containsExactlyInAnyOrder(
                         "getMine", "create", "update", "checkUsernameAvailability", "getByUsername", "search",
                         "searchAdminRestaurants", "createRestaurant", "updateRestaurant", "importRestaurantCandidates",
+                        "listRestaurantCandidates", "editRestaurantCandidate", "editRestaurantCandidatesBatch",
+                        "approveRestaurantCandidates", "discardRestaurantCandidates", "restoreRestaurantCandidates",
                         "listCuisines",
                         "searchRestaurants", "getRestaurant", "createVisit",
                         "listRestaurantDishes", "listDishRatings", "listRestaurantVisits", "listFeed")
@@ -63,6 +66,25 @@ class ApiDocsIntegrationTest {
     void swaggerUiIsPublicWhenEnabled() throws Exception {
         mockMvc.perform(get("/swagger-ui/index.html"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void openApiDescriptionCarriesTheFoursquareNoticeWhole() throws Exception {
+        String docs = mockMvc.perform(get("/v3/api-docs")).andReturn().getResponse().getContentAsString();
+        String description = JsonPath.read(docs, "$.info.description");
+        String notice = new org.springframework.core.io.ClassPathResource("fontes/foursquare-notice.txt")
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+
+        assertThat(description).contains(notice);
+        assertThat(description).contains("parte dos locais de restaurantes vem do Overture Maps");
+        assertThat(description).doesNotContain("os locais de restaurantes vêm do Foursquare");
+        assertThat(JsonPath.<Map<String, Object>>read(docs,
+                "$.components.schemas.CandidateBatchEditRequest.properties")).doesNotContainKey("changed");
+        assertThat(JsonPath.<String>read(docs,
+                "$.components.schemas.CreateRestaurantRequest.properties.postalCode.pattern"))
+                .isEqualTo(br.com.tastebook.restaurantes.domain.PostalCode.DOCUMENTED_PATTERN);
+        assertThat(description).contains("alterados pelo Tastebook em 29/12/2026");
+        assertThat(description).contains("http://www.apache.org/licenses/LICENSE-2.0");
     }
 
 }

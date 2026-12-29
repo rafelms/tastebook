@@ -21,6 +21,9 @@ public record RestaurantDetailResponse(
         @Schema(description = "Bairro", example = "Plano Diretor Sul")
         String neighborhood,
 
+        @Schema(description = "CEP com 8 dígitos; nulo em restaurantes antigos", example = "77001000")
+        String postalCode,
+
         @Schema(description = "Cidade")
         RestaurantCityResponse city,
 
@@ -46,6 +49,7 @@ public record RestaurantDetailResponse(
                 restaurant.getName(),
                 restaurant.getAddress(),
                 restaurant.getNeighborhood(),
+                restaurant.getPostalCode(),
                 RestaurantCityResponse.from(city),
                 CuisineResponse.from(cuisine),
                 restaurant.getLat(),

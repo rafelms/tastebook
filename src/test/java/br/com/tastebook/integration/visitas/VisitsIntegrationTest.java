@@ -368,7 +368,7 @@ class VisitsIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"name": "A", "address": "B", "neighborhood": "C",
-                         "cityId": 1721000, "cuisineId": %s, "lat": -10, "lng": -48}
+                         "postalCode": "77001000", "cityId": 1721000, "cuisineId": %s, "lat": -10, "lng": -48}
                         """.formatted(cuisineId)));
     }
 

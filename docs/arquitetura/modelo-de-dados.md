@@ -14,8 +14,8 @@ Versão completa, diagrama ER e medições: [Tastebook: modelagem inicial do ban
 | `follows` | Seguir | PK composta; não seguir a si mesmo |
 | `blocks` | Bloqueio | PK composta; não bloquear a si mesmo |
 | `cuisines` | Tipo de comida | 17 tipos: 8 do passaporte e 9 fora dele (`in_passport = false`, V10); "Outros" é sempre o último na lista |
-| `restaurant_candidates` | Candidato a restaurante | Local importado de dados abertos, à espera de validação; `status` `pending`, `approved` ou `discarded`; único por origem e id na origem; a tabela `restaurants` não muda (V11) |
-| `restaurants` | Restaurante | `city_id` obrigatório aponta para `cities`; nome, endereço (até 200) e bairro (até 80) obrigatórios; nome, endereço e cidade não se repetem; `map_provider` e `provider_place_id` prontos para o Google Maps; status `active` ou `hidden` |
+| `restaurant_candidates` | Candidato a restaurante | Local importado de dados abertos, à espera de validação; `status` `pending`, `approved` ou `discarded`; único por origem e id na origem; `restaurant_id` único, preenchido só quando aprovado (V11 e V12); CEP opcional (V12) |
+| `restaurants` | Restaurante | CEP com 8 dígitos, opcional no banco e obrigatório no cadastro manual (V12); `city_id` obrigatório aponta para `cities`; nome, endereço (até 200) e bairro (até 80) obrigatórios; nome, endereço e cidade não se repetem; `map_provider` e `provider_place_id` prontos para o Google Maps; status `active` ou `hidden` |
 | `dishes` | Prato | `name_key` gerada pelo banco: "Lámen" e "lamen" são o mesmo prato |
 | `visits` | Visita | `stars` de 1 a 5 |
 | `dish_ratings` | Avaliação de prato | `score` de 0 a 100 em décimos ou nulo |
@@ -29,7 +29,7 @@ Views de leitura: `dish_stats` e `restaurant_stats`.
 
 ## Diagrama ER
 
-Estado depois da V11. `auth.users` pertence ao Supabase Auth; as outras tabelas estão no schema `public`. `reports.target_id` aponta para uma visita, um comentário ou um perfil conforme `target_type`, sem chave estrangeira.
+Estado depois da V12. `auth.users` pertence ao Supabase Auth; as outras tabelas estão no schema `public`. `reports.target_id` aponta para uma visita, um comentário ou um perfil conforme `target_type`, sem chave estrangeira.
 
 ```mermaid
 erDiagram
@@ -42,6 +42,7 @@ erDiagram
     CITIES ||--o{ RESTAURANTS : "city_id"
     CITIES ||--o{ RESTAURANT_CANDIDATES : "city_id"
     CUISINES ||--o{ RESTAURANT_CANDIDATES : "cuisine_id"
+    RESTAURANTS |o--o| RESTAURANT_CANDIDATES : "restaurant_id"
     RESTAURANTS ||--o{ DISHES : "restaurant_id"
     PROFILES |o--o{ DISHES : "added_by"
     PROFILES ||--o{ WANT_TO_GO : "profile_id"
@@ -100,7 +101,9 @@ erDiagram
         text name
         text address
         text neighborhood
+        text postal_code
         integer city_id FK
+        uuid restaurant_id FK
         smallint cuisine_id FK
         float lat
         float lng
@@ -120,6 +123,7 @@ erDiagram
         text name
         text address
         text neighborhood
+        text postal_code
         integer city_id FK
         float lat
         float lng
@@ -235,7 +239,7 @@ Levantadas em 29/12/2026, comparando as decisões com o esquema atual. Cada uma 
 
 | Etapa | O que o esquema atual não cobre |
 |---|---|
-| B | `restaurants.neighborhood` é obrigatório e a base importada não traz bairro; `map_provider` só aceita `mapbox` e `google` |
+| B | Resolvido na B9: `restaurants.neighborhood` continua obrigatório, e a aprovação de candidato exige bairro. `map_provider` continua só com `mapbox` e `google`, sem mudança: a origem do candidato fica em `restaurant_candidates` e o vínculo é `restaurant_candidates.restaurant_id` |
 | C | `visits` e `comments` não têm situação para a equipe ocultar o conteúdo denunciado |
 | D | `profiles` não tem caminho da foto de capa; `photos` não tem situação de ocultada nem caminho da miniatura; `report_target` não inclui foto |
 | F | Registros de acesso com prazo de 6 meses (ADR 0009) |
@@ -257,6 +261,7 @@ As migrações ficam em `src/main/resources/db/migration` e rodam pelo Flyway qu
 | `V9__restaurantes_cidade_e_regras.sql` | Troca `restaurants.city` e `state` por `city_id` (converte as linhas existentes pelo nome e UF e falha se alguma não casar), limita o tamanho de `address` e `neighborhood` e cria o índice único de restaurante repetido |
 | `V10__tipos_de_comida.sql` | Insere 9 tipos de comida fora do passaporte (`in_passport = false`): Hambúrguer, Pizza, Churrasco, Frutos do mar, Café, Bar, Doces e sorvetes, Lanches e Outros. Não altera os 8 tipos existentes |
 | `V11__candidatos_de_restaurantes.sql` | Cria `restaurant_candidates` (origem `overture`, único por origem e id na origem, `status` `pending`, `approved` ou `discarded`), com checks de tamanho e faixa, `updated_at`, RLS ligado e permissões retiradas de `anon` e `authenticated` |
+| `V12__cep_e_validacao_de_candidatos.sql` | `postal_code` (8 dígitos, não `77000000`, nulo permitido) em `restaurants` e em `restaurant_candidates`; `restaurant_candidates.restaurant_id` com unicidade e FK para `restaurants`; check de que só candidato aprovado tem restaurante; índice de `city_id` com o nome normalizado para os avisos. Nenhum dado existente é alterado |
 | `db/local/V0__stub_auth.sql` | Só nos perfis `dev` e `test`: cria um `auth.users` mínimo, porque o Postgres puro não tem o schema `auth` do Supabase |
 
 - O perfil `prod` usa só `db/migration`; `dev` e `test` usam também `db/local`.

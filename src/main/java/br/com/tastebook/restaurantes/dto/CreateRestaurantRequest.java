@@ -3,6 +3,7 @@ package br.com.tastebook.restaurantes.dto;
 import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.localidades.CityInfo;
+import br.com.tastebook.restaurantes.domain.PostalCode;
 import br.com.tastebook.restaurantes.domain.Restaurant;
 import br.com.tastebook.restaurantes.domain.RestaurantDetails;
 import br.com.tastebook.restaurantes.domain.RestaurantInputs;
@@ -14,6 +15,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 @Schema(description = "Dados de um restaurante novo")
@@ -41,6 +43,13 @@ public record CreateRestaurantRequest(
         @SafeText
         @Size(max = Restaurant.NEIGHBORHOOD_MAX)
         String neighborhood,
+
+        @Schema(description = "CEP com 8 dígitos, com ou sem hífen", example = "77001-000",
+                pattern = PostalCode.DOCUMENTED_PATTERN,
+                requiredMode = Schema.RequiredMode.REQUIRED)
+        @NotNull
+        @Pattern(regexp = PostalCode.DOCUMENTED_PATTERN, message = PostalCode.MESSAGE)
+        String postalCode,
 
         @Schema(description = "Código IBGE da cidade, vindo de GET /api/cities", example = "1721000",
                 requiredMode = Schema.RequiredMode.REQUIRED)
@@ -72,10 +81,11 @@ public record CreateRestaurantRequest(
         name = RestaurantInputs.strip(name);
         address = RestaurantInputs.strip(address);
         neighborhood = RestaurantInputs.strip(neighborhood);
+        postalCode = PostalCode.normalize(postalCode);
     }
 
     public RestaurantDetails toDetails() {
-        return new RestaurantDetails(name, address, neighborhood, cityId, cuisineId.shortValue(), lat, lng,
+        return new RestaurantDetails(name, address, neighborhood, postalCode, cityId, cuisineId.shortValue(), lat, lng,
                 RestaurantStatus.active);
     }
 

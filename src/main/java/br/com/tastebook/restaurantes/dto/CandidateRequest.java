@@ -5,12 +5,14 @@ import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.localidades.CityInfo;
 import br.com.tastebook.restaurantes.domain.CandidateSource;
+import br.com.tastebook.restaurantes.domain.PostalCode;
 import br.com.tastebook.restaurantes.domain.Restaurant;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -79,13 +81,19 @@ public record CandidateRequest(
         @Size(min = 1, max = Restaurant.NEIGHBORHOOD_MAX)
         @VisibleText
         @SafeText
-        String neighborhood) {
+        String neighborhood,
+
+        @Schema(description = "CEP com 8 dígitos, com ou sem hífen; 77000-000 conta como vazio",
+                pattern = PostalCode.IMPORT_DOCUMENTED_PATTERN)
+        @Pattern(regexp = PostalCode.IMPORT_DOCUMENTED_PATTERN)
+        String postalCode) {
 
     public CandidateRequest {
         sourceId = PlainText.strip(sourceId);
         name = PlainText.strip(name);
         address = PlainText.strip(address);
         neighborhood = PlainText.strip(neighborhood);
+        postalCode = PostalCode.fromImport(postalCode);
     }
 
 }

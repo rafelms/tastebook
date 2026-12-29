@@ -8,7 +8,7 @@ public final class RestaurantBodies {
     public static String restaurant(String name, String address) {
         return """
                 {"name": "%s", "address": "%s", "neighborhood": "Plano Diretor Sul",
-                 "cityId": 1721000, "cuisineId": 1, "lat": -10.184, "lng": -48.333}
+                 "postalCode": "77001000", "cityId": 1721000, "cuisineId": 1, "lat": -10.184, "lng": -48.333}
                 """.formatted(name, address);
     }
 

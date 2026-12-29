@@ -116,6 +116,18 @@ def texto_aceito(valor, maximo, minimo=1):
     return limpo
 
 
+CEP_GENERICO = "77000000"
+
+
+def cep_aceito(valor):
+    if valor is None:
+        return None
+    digitos = re.sub(r"[\s.\-]", "", valor)
+    if not re.fullmatch(r"77\d{6}", digitos) or digitos == CEP_GENERICO:
+        return None
+    return digitos
+
+
 def nome_aceito(valor):
     return texto_aceito(valor, 120)
 
@@ -213,6 +225,7 @@ def item_do_lote(linha):
         "confidence": round(linha["confianca"], 2),
         "address": endereco_aceito(linha["endereco"]),
         "neighborhood": bairro_sugerido(endereco_aceito(linha["endereco"])),
+        "postalCode": cep_aceito(linha.get("cep")),
     }
 
 

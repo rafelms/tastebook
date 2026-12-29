@@ -39,3 +39,10 @@ Os 1.303 registros do Overture vêm de Meta (1.163), Foursquare (115), AllThePla
   - Foursquare (Apache-2.0): dar cópia da licença, avisar de forma visível que os dados foram alterados e manter a atribuição, com o conteúdo integral do NOTICE.txt ([NOTICE oficial](https://opensource.foursquare.com/places-notice-txt/)). Para dados distribuídos por API, o Foursquare recomenda pôr esse conteúdo também na documentação da API; a decisão fica para a B9.
   - CC0-1.0 (AllThePlaces): não exige atribuição; a fonte é citada mesmo assim.
 - Os requisitos foram conferidos nas páginas oficiais em 29/12/2026.
+
+## Estado na B9 (29/12/2026)
+
+- Candidato é validado pela equipe em lote (aprovar, descartar, restaurar e corrigir bairro e tipo), com as regras de [etapa B](../../desenvolvimento/fases/etapa-b-nucleo-do-mvp.md#contrato-da-b9). Aprovar cria o restaurante ativo e liga o candidato a ele por `restaurant_id` (V12).
+- CEP obrigatório no cadastro manual, decisão do humano. No banco continua opcional, porque há restaurantes sem CEP em produção; a intenção é torná-lo obrigatório no banco quando o banco de produção for recriado.
+- Os avisos de repetido não bloqueiam a aprovação, exceto o que tem o mesmo nome, endereço e cidade de restaurante existente.
+- Atribuição do Foursquare no OpenAPI: o texto do NOTICE.txt, copiado da página oficial (https://opensource.foursquare.com/places-notice-txt/), está na descrição da API, com a nota de que os dados foram alterados em 29/12/2026 e o link da licença Apache-2.0. O OpenAPI continua desligado em produção; o público vê o mesmo texto na página "Fontes dos dados" do front.

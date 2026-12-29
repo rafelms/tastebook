@@ -15,6 +15,7 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -69,6 +70,10 @@ public class Restaurant {
     @Column(nullable = false)
     private String neighborhood;
 
+    @Pattern(regexp = PostalCode.PATTERN, message = PostalCode.MESSAGE)
+    @Column(name = "postal_code")
+    private String postalCode;
+
     @NotNull
     @Min(CityInfo.IBGE_CODE_MIN)
     @Max(CityInfo.IBGE_CODE_MAX)
@@ -115,6 +120,7 @@ public class Restaurant {
         this.name = details.name();
         this.address = details.address();
         this.neighborhood = details.neighborhood();
+        this.postalCode = details.postalCode();
         this.cityId = details.cityId();
         this.cuisineId = details.cuisineId();
         this.lat = details.lat();
@@ -123,7 +129,7 @@ public class Restaurant {
     }
 
     public RestaurantDetails details() {
-        return new RestaurantDetails(name, address, neighborhood, cityId, cuisineId, lat, lng, status);
+        return new RestaurantDetails(name, address, neighborhood, postalCode, cityId, cuisineId, lat, lng, status);
     }
 
 }

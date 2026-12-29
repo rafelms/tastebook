@@ -201,7 +201,7 @@ Prioridade: **P0** = obrigatório no lançamento, **P1** = importante no lançam
 |---|---|
 | **Pessoa** | id, nome, @usuário, foto, cidade, criado em |
 | **Seguir** | seguidor_id, seguido_id, criado em |
-| **Restaurante** | id, nome, endereço, bairro, cidade, latitude, longitude, tipo de comida, id do provedor de mapa |
+| **Restaurante** | id, nome, endereço, bairro, CEP (8 dígitos; obrigatório no cadastro manual), cidade, latitude, longitude, tipo de comida, id do provedor de mapa |
 | **Prato** | id, restaurante_id, nome, foto principal, adicionado_por, nota média, nº de avaliações |
 | **Visita** | id, pessoa_id, restaurante_id, nota geral (1 a 5), comentário, criada em |
 | **Avaliação de prato** | id, visita_id, prato_id, nota (0 a 10) |

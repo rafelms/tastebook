@@ -75,6 +75,9 @@ class AdminRestaurantsService {
         Restaurant restaurant = repository.findRestaurant(restaurantId)
                 .orElseThrow(() -> new ApiException(ErrorType.RESOURCE_NOT_FOUND, "Restaurante não encontrado"));
         RestaurantDetails details = request.applyTo(restaurant.details());
+        if (request.changesBeyondStatus() && details.postalCode() == null) {
+            throw new ApiException(ErrorType.BUSINESS_RULE, "Informe o CEP do restaurante antes de alterar seus dados");
+        }
         CityInfo city = cityLookup.require(details.cityId());
         Cuisine cuisine = requireCuisine(details.cuisineId());
         if (repository.existsSameOtherThan(details.name(), details.address(), details.cityId(), restaurantId)) {

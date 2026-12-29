@@ -3,6 +3,7 @@ package br.com.tastebook.restaurantes.dto;
 import br.com.tastebook.comum.SafeText;
 import br.com.tastebook.comum.VisibleText;
 import br.com.tastebook.localidades.CityInfo;
+import br.com.tastebook.restaurantes.domain.PostalCode;
 import br.com.tastebook.restaurantes.domain.Restaurant;
 import br.com.tastebook.restaurantes.domain.RestaurantDetails;
 import br.com.tastebook.restaurantes.domain.RestaurantInputs;
@@ -12,6 +13,7 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.Objects;
 
@@ -34,6 +36,10 @@ public record UpdateRestaurantRequest(
         @VisibleText
         @SafeText
         String neighborhood,
+
+        @Schema(description = "Novo CEP, com 8 dígitos ou com hífen", pattern = PostalCode.DOCUMENTED_PATTERN)
+        @Pattern(regexp = PostalCode.DOCUMENTED_PATTERN, message = PostalCode.MESSAGE)
+        String postalCode,
 
         @Schema(description = "Código IBGE da nova cidade", example = "1721000")
         @Min(CityInfo.IBGE_CODE_MIN)
@@ -62,6 +68,12 @@ public record UpdateRestaurantRequest(
         name = RestaurantInputs.strip(name);
         address = RestaurantInputs.strip(address);
         neighborhood = RestaurantInputs.strip(neighborhood);
+        postalCode = PostalCode.normalize(postalCode);
+    }
+
+    public boolean changesBeyondStatus() {
+        return name != null || address != null || neighborhood != null || postalCode != null || cityId != null
+                || cuisineId != null || lat != null || lng != null;
     }
 
     public RestaurantDetails applyTo(RestaurantDetails current) {
@@ -69,6 +81,7 @@ public record UpdateRestaurantRequest(
                 Objects.requireNonNullElse(name, current.name()),
                 Objects.requireNonNullElse(address, current.address()),
                 Objects.requireNonNullElse(neighborhood, current.neighborhood()),
+                postalCode == null ? current.postalCode() : postalCode,
                 Objects.requireNonNullElse(cityId, current.cityId()),
                 cuisineId == null ? current.cuisineId() : Short.valueOf(cuisineId.shortValue()),
                 Objects.requireNonNullElse(lat, current.lat()),
