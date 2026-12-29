@@ -27,4 +27,15 @@ Os 1.303 registros do Overture vêm de Meta (1.163), Foursquare (115), AllThePla
 
 - A base não traz bairro, erra o tipo de comida em alguns casos e não informa se o lugar fechou: a validação humana é parte do processo.
 - Os termos das licenças (atribuição e aviso) precisam ser conferidos na tarefa de importação, antes de publicar os dados.
-- O check de `restaurants.map_provider` só aceita `mapbox` e `google`; guardar a origem Overture exige migração.
+- O check de `restaurants.map_provider` só aceita `mapbox` e `google`. Na B8 a origem ficou em `restaurant_candidates` (V11), e `restaurants` não mudou.
+
+## Estado na B8 (29/12/2026)
+
+- A importação é feita pelo script em `ferramentas/importacao`, fora da API, e a API só recebe o lote como candidatos (`pending`). Nada aparece no app antes da validação da equipe na B9.
+- O script cobre só o município de Palmas: 610 candidatos na release 2026-12-16.0, com a regra de bairro e a tabela de conversão em [etapa B](../../desenvolvimento/fases/etapa-b-nucleo-do-mvp.md).
+- Fontes e licenças: Meta (CDLA-Permissive-2.0) e Microsoft (CDLA-Permissive-2.0), Foursquare (Apache-2.0) e AllThePlaces (CC0-1.0), como indicado no Contexto.
+- A página "Fontes dos dados" do site é do front e precisa estar no ar antes da primeira aprovação de candidato, na B9. Ela precisa cumprir:
+  - CDLA-Permissive-2.0 (Meta e Microsoft), item 2.1: disponibilizar o texto do acordo junto dos dados compartilhados ([texto oficial](https://cdla.dev/permissive-2-0/)).
+  - Foursquare (Apache-2.0): dar cópia da licença, avisar de forma visível que os dados foram alterados e manter a atribuição, com o conteúdo integral do NOTICE.txt ([NOTICE oficial](https://opensource.foursquare.com/places-notice-txt/)). Para dados distribuídos por API, o Foursquare recomenda pôr esse conteúdo também na documentação da API; a decisão fica para a B9.
+  - CC0-1.0 (AllThePlaces): não exige atribuição; a fonte é citada mesmo assim.
+- Os requisitos foram conferidos nas páginas oficiais em 29/12/2026.

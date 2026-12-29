@@ -31,17 +31,74 @@ Uma branch e um PR por tarefa, nesta ordem.
 | B9 | `feat(restaurantes)`: validação em lote | A equipe corrige bairro e tipo, aprova ou descarta vários de uma vez |
 | B10 | `feat(restaurantes)`: "Abrir no Google Maps" | O que a página do restaurante precisa para montar o link |
 
-B1 a B6 estão mescladas (PRs #20 a #26), e o front delas está publicado. B7 a B10 foram acrescentadas em 29/12/2026 ([ADR 0006](../../docs/decisoes/0006-importacao-de-restaurantes.md) e [ADR 0008](../../docs/decisoes/0008-mapa-aberto.md)) e seguem o ritmo novo: API mesclada, depois o front, uma por vez. A B7 está implementada; o front não tem o que implementar.
+B1 a B6 estão mescladas (PRs #20 a #26), e o front delas está publicado. B7 a B10 foram acrescentadas em 29/12/2026 ([ADR 0006](../../docs/decisoes/0006-importacao-de-restaurantes.md) e [ADR 0008](../../docs/decisoes/0008-mapa-aberto.md)) e seguem o ritmo novo: API mesclada, depois o front, uma por vez. A B7 está implementada; o front não tem o que implementar. A B8 e a B9 saem juntas no front, numa tela só.
 
 O contrato de cada endpoint (rota, corpo, respostas e erros) é definido na tarefa correspondente, antes da implementação.
 
-### A definir no contrato da B8 à B10
+### A definir no contrato da B9 e da B10
 
-- **B8:** como a importação é executada (arquivo preparado fora da API ou rota da equipe) e o cumprimento das licenças. O corpo das requisições continua limitado a 16 KB. Se envolver execução assíncrona, precisa de aval do humano.
-- **B8:** a tabela que converte as categorias do Overture nos nossos tipos. O que não casar vira "Outros".
-- **B8:** importar de novo não duplica, não desfaz correção da equipe e não traz de volta o descartado. Candidato igual a restaurante já cadastrado é sinalizado, não duplicado.
+- **B9:** candidato igual a restaurante já cadastrado é sinalizado, não duplicado. A sinalização é da B9, não da B8.
 - **B9:** aprovar exige bairro e tipo de comida; o lote tem tamanho máximo; cada item com erro é informado sem derrubar os outros.
 - **B10:** a resposta de `GET /api/restaurants/{id}` pode já bastar para o link. Nesse caso a tarefa é só do front.
+
+## Contrato da B8
+
+Importação de candidatos do Overture Maps, pelo script em [ferramentas/importacao](../../ferramentas/importacao/README.md), fora da API. A API só recebe o lote e grava candidatos, que não aparecem no app (ADR 0006).
+
+| Método e rota | Quem | O que faz |
+|---|---|---|
+| `POST /api/admin/restaurant-candidates` | `ADMIN` | Recebe um lote de 1 a 25 candidatos e devolve `200` com `received`, `created` e `ignored` |
+
+- Cada candidato tem `source` (só `overture`), `sourceId`, `name`, `cityId`, `cuisineId`, `lat`, `lng` e `confidence` (de 0 a 1) obrigatórios; `address` e `neighborhood` opcionais, com o mesmo limite e as mesmas regras de texto do cadastro da equipe.
+- Candidato já existente é ignorado em qualquer situação (pendente, aprovado ou descartado), sem alterar a linha. Vale também para item repetido no mesmo lote e para envios simultâneos, que não dão erro.
+- Erro em qualquer item (validação, cidade ou tipo inexistente) recusa o lote inteiro e não grava nada. Respostas: 400 validação, 403 sem `ADMIN`, 413 corpo acima de 16 KB, 422 cidade ou tipo inexistente, 429 limite de 30 escritas por minuto.
+- Situação de cada candidato: `pending`, `approved` ou `discarded`; começa `pending`. Listar, corrigir, aprovar e descartar são da B9.
+- Sem execução assíncrona.
+- A tabela `restaurant_candidates` (V11) é separada de `restaurants`, que não muda nesta tarefa.
+
+### Filtro do script
+
+- Locais de comida e bebida (`food_and_drink` ou `restaurant` na taxonomia), com confiança de 0,7 ou mais, dentro do retângulo de Palmas.
+- Só o município de Palmas: localidade vazia ou "Plano Diretor Sul", ou "Palmas", com região TO, BR-TO ou vazia.
+- Fica de fora qualquer local que declare outro município, e qualquer local cujo endereço cite Luzimangues, mesmo que declare Palmas. Luzimangues é distrito de Porto Nacional.
+- Locais sem taxonomia não entram.
+
+### Bairro sugerido
+
+- Quadra com Sul no endereço → "Plano Diretor Sul"; com Norte → "Plano Diretor Norte". Siglas antigas: ARSE, ARSO, ACSE, ACSO e ASR SE são Sul; ARNE, ARNO, ACNE, ACNO e ASR NE são Norte. ACSU e ACSV seguidas de SE ou SO são Sul, e seguidas de NE ou NO são Norte; sozinhas não indicam nada.
+- Taquaralto, Aureny e Taquaruçu entram com o próprio nome. Graciosa, sozinha ou como "Praia da Graciosa", vira "Praia da Graciosa".
+- Nome de bairro logo depois de avenida, av, rua ou "saída pra/para" não conta.
+- "Plano Diretor Sul" ou "Plano Diretor Norte" escrito por extenso vale como sugestão quando nada mais foi reconhecido.
+- Sem nada reconhecível, ou com dois bairros diferentes no mesmo endereço (Sul e Norte, ou Sul e um nome, por exemplo), o bairro fica vazio. Nada é deduzido por coordenada, nome de shopping ou avenida.
+- O endereço não é reescrito.
+
+### Tabela de conversão
+
+É a mesma de `CATEGORIA_PARA_TIPO` em `ferramentas/importacao/candidatos.py`. As categorias são as da taxonomia principal do Overture (release 2026-12-16.0).
+
+| id | Tipo | Categorias do Overture que viram esse tipo |
+|---|---|---|
+| 1 | Japonesa | `japanese_restaurant`, `sushi_restaurant` |
+| 2 | Italiana | `italian_restaurant` |
+| 3 | Nordestina | nenhuma; a equipe escolhe na validação |
+| 4 | Mexicana | `mexican_restaurant`, `taco_restaurant` |
+| 5 | Árabe | `middle_eastern_restaurant`, `arabian_restaurant`, `doner_kebab_restaurant` |
+| 6 | Vegana | `vegetarian_restaurant`, `vegan_restaurant` |
+| 7 | Brasileira | `brazilian_restaurant` |
+| 8 | Chinesa | `chinese_restaurant` |
+| 9 | Hambúrguer | `burger_restaurant` |
+| 10 | Pizza | `pizza_restaurant` |
+| 11 | Churrasco | `barbecue_restaurant`, `steakhouse` |
+| 12 | Frutos do mar | `seafood_restaurant` |
+| 13 | Café | `coffee_shop`, `cafe`, `cafeteria`, `tea_room`, `bakery` |
+| 14 | Bar | `bar`, `beer_bar`, `cocktail_bar`, `dive_bar`, `pub`, `lounge`, `brewery`, `beer_garden`, `gastropub` |
+| 15 | Doces e sorvetes | `ice_cream_shop`, `gelato_shop`, `dessert_shop`, `donut_shop`, `chocolatier`, `candy_store` |
+| 16 | Lanches | `fast_food_restaurant`, `food_truck_stand`, `hot_dog_restaurant`, `sandwich_shop`, `diner`, `smoothie_juice_bar` |
+| 17 | Outros | tudo que não casar acima, como `restaurant`, `food_and_drink`, `buffet_restaurant` e `bar_and_grill_restaurant` |
+
+### Licenças
+
+As fontes e as licenças estão na [ADR 0006](../../docs/decisoes/0006-importacao-de-restaurantes.md). A página "Fontes dos dados" do site é do front e precisa estar no ar antes da primeira aprovação de candidato, na B9.
 
 ## Módulos
 
@@ -134,7 +191,7 @@ Critério de aceite de cada tarefa, conferido pelo QA, além do `docs/padroes/se
 
 ## Entregas no front
 
-Rotas e comportamento de cada tela são combinados entre o front e o humano. Já definido: tela de cadastro de restaurantes, visível só para `ADMIN` (B2). O front da B1 à B6 foi feito depois da B6; o da B7 à B10 segue cada tarefa da API, antes da etapa C.
+Rotas e comportamento de cada tela são combinados entre o front e o humano. Já definido: tela de cadastro de restaurantes, visível só para `ADMIN` (B2). O front da B1 à B6 foi feito depois da B6. O da B7 não tem o que implementar. O da B8 sai junto com o da B9, numa tela só, antes da etapa C.
 
 ## Critérios de pronto
 
@@ -159,3 +216,4 @@ Decididas em 23/12/2026:
 7. A V9 troca `city` e `state` por `city_id` de uma vez, sem a etapa intermediária de "primeiro adiciona, depois remove", porque nenhuma versão publicada da API usa a tabela `restaurants`.
 8. Contrato e regras da B3 à B6, com a segurança dos dados enviados como critério de aceite.
 9. O backend da etapa B é terminado antes do front dela. Vale para a B1 à B6; em 29/12/2026 o humano decidiu uma funcionalidade por vez, da B7 em diante.
+10. Contrato da B8 aprovado em 29/12/2026: importação só do município de Palmas, com a regra de bairro (Sul, Norte e os quatro nomes; sem nada reconhecível, vazio) e Luzimangues fora (é distrito de Porto Nacional).
